@@ -15,7 +15,7 @@ export function ParentLayout() {
         <div className={styles.parentBrand}>
           <Crest size="md" />
           <div className={styles.parentBrandText}>
-            <span className={styles.parentBrandLine1}>Parent Portal</span>
+            <span className={styles.parentBrandLine1}>Parent portal</span>
             <span className={styles.parentBrandLine2}>Mountain View School</span>
           </div>
         </div>
@@ -25,7 +25,7 @@ export function ParentLayout() {
             Trips
           </NavLink>
           <NavLink to="/parent/dashboard" className={({ isActive }) => clsx(styles.parentNavItem, isActive && styles.parentNavActive)}>
-            My Children
+            My children
           </NavLink>
         </nav>
 

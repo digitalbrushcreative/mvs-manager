@@ -1,7 +1,7 @@
 .banner {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, var(--navy-darker) 0%, var(--navy-deep) 60%, var(--navy) 100%);
+  background: var(--navy-deep);
   color: var(--white);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-md);
@@ -64,8 +64,6 @@
 
 .code {
   font-family: var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .sep {
@@ -93,7 +91,7 @@
   color: var(--white);
 }
 
-/* ---- Per-trip tabs strip (inside the navy gradient) ---- */
+/* ---- Per-trip tabs strip (inside the navy banner) ---- */
 
 .tabs {
   display: flex;

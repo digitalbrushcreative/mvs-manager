@@ -34,7 +34,7 @@ export function ClubsLayout() {
   return (
     <>
       <SubNav
-        title="Club Manager"
+        title="Clubs"
         icon={CLUBS_ICON}
         items={[
           { to: '/admin/clubs', label: 'Dashboard', end: true },

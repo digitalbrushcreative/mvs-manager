@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useDocuments, useDocumentTypes } from '../../lib/hooks/useDocuments';
@@ -42,6 +43,7 @@ function emptyDoc(tripId) {
 export function DocumentForm({ open, onClose, doc }) {
   const isEdit = Boolean(doc?.id);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { create, update, remove } = useDocuments();
   const { data: documentTypes } = useDocumentTypes();
@@ -69,9 +71,13 @@ export function DocumentForm({ open, onClose, doc }) {
     }
     setPendingFile(null);
     setConfirmDelete(false);
+    fe.reset();
   }, [open, doc, activeTripId]);
 
-  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const setField = (k, v) => {
+    fe.clear(k);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
   const docType = documentTypes.find((t) => t.id === form.typeId);
   const pupil = pupils.find((p) => p.id === form.pupilId);
 
@@ -104,14 +110,11 @@ export function DocumentForm({ open, onClose, doc }) {
   }
 
   async function save() {
-    if (!form.pupilId) {
-      toast.error('Pick a pupil');
-      return;
-    }
-    if (!form.typeId) {
-      toast.error('Pick a document type');
-      return;
-    }
+    const ok = fe.check({
+      pupilId: !form.pupilId && 'Choose a pupil.',
+      typeId: !form.typeId && 'Choose a document type.',
+    });
+    if (!ok) return;
 
     let driveResult = null;
     if (pendingFile && DRIVE_ENABLED) {
@@ -200,7 +203,7 @@ export function DocumentForm({ open, onClose, doc }) {
         }
       >
         <FormGrid columns={2}>
-          <FormField label="Pupil" required fullWidth>
+          <FormField label="Pupil" required error={fe.errors.pupilId} fullWidth>
             <Select value={form.pupilId} onChange={(e) => setField('pupilId', e.target.value)}>
               <option value="">Select pupil…</option>
               {pupils
@@ -213,7 +216,7 @@ export function DocumentForm({ open, onClose, doc }) {
                 ))}
             </Select>
           </FormField>
-          <FormField label="Document type" required>
+          <FormField label="Document type" required error={fe.errors.typeId}>
             <Select value={form.typeId} onChange={(e) => setField('typeId', e.target.value)}>
               <option value="">Select type…</option>
               {documentTypes.map((t) => (
@@ -289,8 +292,8 @@ export function DocumentForm({ open, onClose, doc }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete document record?"
-        message="This document record will be removed."
-        confirmLabel="Delete"
+        message="This document record will be deleted."
+        confirmLabel="Delete document"
         destructive
       />
     </>

@@ -1,6 +1,4 @@
-import { useOutletContext } from 'react-router-dom';
 import {
-  Button,
   Card,
   CardHeader,
   Donut,
@@ -20,7 +18,6 @@ import styles from './Dashboard.module.css';
  * Replaces Section 1 of the old portfolio Dashboard.
  */
 export function TripOverviewPage() {
-  const { openEditTrip } = useOutletContext() || {};
   const { activeTripId } = useActiveTripId();
   const stats = useTripStats(activeTripId);
   const financials = useTripFinancials(activeTripId);
@@ -42,68 +39,33 @@ export function TripOverviewPage() {
       ) : null}
 
       <div className={styles.kpis}>
-        <KpiTile
-          label="Pupils enrolled"
-          value={stats.enrolled}
-          hint={`of ${stats.seatsTotal} seats`}
-          accent="var(--navy)"
-        />
-        <KpiTile
-          label="Chaperone seats"
-          value={`${stats.assignedStaffCount} / ${stats.chaperones}`}
-          hint={
-            stats.assignedStaffCount === stats.chaperones && stats.chaperones > 0
-              ? 'All filled'
-              : 'Confirmed staff'
-          }
-          accent="var(--gold)"
-        />
-        <KpiTile
-          label="Days to departure"
-          value={stats.daysUntil ?? '—'}
-          hint={stats.trip.startDate ? Fmt.date(stats.trip.startDate) : 'No date set'}
-          accent="var(--info)"
-        />
-        <KpiTile
-          label="Flagged pupils"
-          value={stats.flaggedCount}
-          hint="Need attention"
-          accent="var(--crimson)"
-        />
+        <KpiTile label="Flagged pupils" value={stats.flaggedCount} hint="Need follow-up" />
+        {financials ? (
+          <>
+            <KpiTile
+              label="Still to collect"
+              value={Fmt.moneyPlain(financials.outstandingRevenue, financials.currency)}
+              hint={`${Fmt.moneyPlain(financials.collected, financials.currency)} collected of ${Fmt.moneyPlain(financials.expected, financials.currency)} (${Fmt.percent(financials.revenuePct)})`}
+            />
+            <KpiTile
+              label="Owed to suppliers"
+              value={Fmt.moneyPlain(financials.payableToSuppliers, financials.currency)}
+              hint={`${Fmt.moneyPlain(financials.expenses, financials.currency)} paid of ${Fmt.moneyPlain(financials.cost, financials.currency)} booked`}
+            />
+          </>
+        ) : null}
+        {stats.chaperones > stats.assignedStaffCount ? (
+          <KpiTile
+            label="Chaperone seats to fill"
+            value={stats.chaperones - stats.assignedStaffCount}
+            hint={`${stats.assignedStaffCount} of ${stats.chaperones} confirmed`}
+          />
+        ) : null}
       </div>
-
-      {financials ? (
-        <div className={styles.kpis}>
-          <KpiTile
-            label="Expected revenue"
-            value={Fmt.moneyPlain(financials.expected, financials.currency)}
-            hint={`${stats.enrolled} pupils × ${Fmt.moneyPlain(financials.trip.costPerPupil, financials.currency)}`}
-            accent="var(--info)"
-          />
-          <KpiTile
-            label="Collected"
-            value={Fmt.moneyPlain(financials.collected, financials.currency)}
-            hint={`${Fmt.percent(financials.revenuePct)} of expected · ${Fmt.moneyPlain(financials.outstandingRevenue, financials.currency)} outstanding`}
-            accent="var(--success)"
-          />
-          <KpiTile
-            label="Total trip cost"
-            value={Fmt.moneyPlain(financials.cost, financials.currency)}
-            hint="Sum of bookings: flights, hotels, transfers, etc."
-            accent="var(--gold)"
-          />
-          <KpiTile
-            label="Expenses paid"
-            value={Fmt.moneyPlain(financials.expenses, financials.currency)}
-            hint={`${Fmt.percent(financials.expensePct)} paid · ${Fmt.moneyPlain(financials.payableToSuppliers, financials.currency)} owed`}
-            accent="var(--crimson)"
-          />
-        </div>
-      ) : null}
 
       <div className={styles.activeGrid}>
         <Card padded>
-          <CardHeader title="Trip mix" subtitle="Pupils · chaperones · parents · empty" />
+          <CardHeader title="Seats" subtitle={`${stats.seatsUsed} of ${stats.seatsTotal} used`} />
           <Donut
             segments={[
               { label: 'Pupils', value: stats.enrolled, colour: 'var(--navy)' },
@@ -118,38 +80,6 @@ export function TripOverviewPage() {
             centerLabel="of total"
             centerValue={`${stats.seatsUsed}/${stats.seatsTotal}`}
           />
-        </Card>
-
-        <Card padded>
-          <CardHeader
-            title={stats.trip.name}
-            subtitle={`${stats.trip.code} · ${stats.trip.tripType}`}
-            actions={
-              <Button variant="ghost" size="sm" onClick={() => openEditTrip(activeTripId)}>
-                Edit trip
-              </Button>
-            }
-          />
-          <dl className={styles.tripFacts}>
-            <div>
-              <dt>Destination</dt>
-              <dd>{stats.trip.destination || '—'}</dd>
-            </div>
-            <div>
-              <dt>Dates</dt>
-              <dd>
-                {Fmt.date(stats.trip.startDate)} → {Fmt.date(stats.trip.endDate)}
-              </dd>
-            </div>
-            <div>
-              <dt>Cost / pupil</dt>
-              <dd>{Fmt.moneyPlain(stats.trip.costPerPupil, stats.trip.currency)}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{stats.trip.status}</dd>
-            </div>
-          </dl>
         </Card>
       </div>
     </PageContainer>

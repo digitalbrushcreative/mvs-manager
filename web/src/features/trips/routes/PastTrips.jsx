@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Table } from '../../../design-system';
+import { Badge, EmptyState, Table } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
 import { useTripBuckets } from '../../../lib/hooks/useTripBuckets';
 import { useTripNavigation } from '../../../lib/hooks/useTripNavigation';
@@ -28,16 +28,14 @@ export function PastTripsPage() {
     <PageContainer>
       <header className={styles.sectionHead}>
         <div>
-          <span className={styles.eyebrow}>History</span>
-          <h2 className={styles.sectionTitle}>Past Trips</h2>
+          <h2 className={styles.sectionTitle}>Past trips</h2>
           <p className={styles.sectionSub}>
             Closed and reconciled trips. Read-only — open a trip to review its records.
           </p>
         </div>
       </header>
 
-      <Card padded={false}>
-        <Table
+      <Table
           columns={[
             {
               key: 'trip',
@@ -69,7 +67,6 @@ export function PastTripsPage() {
           rows={past}
           onRowClick={(row) => switchTrip(row.trip.id)}
         />
-      </Card>
     </PageContainer>
   );
 }

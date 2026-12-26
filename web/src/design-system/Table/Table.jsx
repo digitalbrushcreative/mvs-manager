@@ -73,16 +73,20 @@ export function Table({
                   key={c.key}
                   style={{ width: c.width, textAlign: c.align || 'left' }}
                   className={sortable ? styles.sortable : undefined}
-                  onClick={() => toggleSort(c)}
+                  aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
-                  <span className={styles.headerInner}>
-                    {c.header}
-                    {sortable ? (
-                      <span className={clsx(styles.sortIcon, active && styles.sortIconActive)}>
-                        {active && sort.dir === 'desc' ? '▼' : '▲'}
+                  {sortable ? (
+                    <button type="button" className={styles.sortBtn} onClick={() => toggleSort(c)}>
+                      <span className={styles.headerInner}>
+                        {c.header}
+                        <span className={clsx(styles.sortIcon, active && styles.sortIconActive)} aria-hidden="true">
+                          {active && sort.dir === 'desc' ? '▼' : '▲'}
+                        </span>
                       </span>
-                    ) : null}
-                  </span>
+                    </button>
+                  ) : (
+                    <span className={styles.headerInner}>{c.header}</span>
+                  )}
                 </th>
               );
             })}
@@ -94,6 +98,18 @@ export function Table({
               key={getRowKey(row, idx)}
               className={onRowClick ? styles.clickable : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+              onKeyDown={
+                onRowClick
+                  ? (e) => {
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onRowClick(row);
+                      }
+                    }
+                  : undefined
+              }
             >
               {columns.map((c) => (
                 <td key={c.key} style={{ textAlign: c.align || 'left' }}>

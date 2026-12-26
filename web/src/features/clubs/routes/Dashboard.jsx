@@ -1,5 +1,5 @@
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { Card, CardHeader, Donut, EmptyState, KpiTile, StackedBarGrid } from '../../../design-system';
+import { Button, Card, CardHeader, Donut, EmptyState, KpiTile, StackedBarGrid } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
 import { PageHeader } from '../../../components/PageHeader/PageHeader';
 import { useClubs } from '../../../lib/hooks/useClubs';
@@ -45,7 +45,7 @@ export function ClubsDashboardPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Club Manager"
+        title="Clubs"
         subtitle={`${clubs.length} club${clubs.length === 1 ? '' : 's'} · ${members.length} active membership${members.length === 1 ? '' : 's'}`}
       />
 
@@ -63,7 +63,7 @@ export function ClubsDashboardPage() {
 
       <div className={styles.split}>
         <Card padded>
-          <CardHeader title="Membership per club" subtitle={`${members.length} memberships across ${clubs.length} clubs`} />
+          <CardHeader title="Membership per club" />
           <StackedBarGrid
             tiles={clubs.map((c) => {
               const mem = members.filter((m) => m.clubId === c.id).length;
@@ -74,7 +74,7 @@ export function ClubsDashboardPage() {
                 accent: c.colour,
                 total: pupils.length,
                 segments: [{ value: mem, colour: c.colour }],
-                footer: `${pupils.length ? Math.round((mem / pupils.length) * 100) : 0}% of pupils${captains ? ` · ${captains} capt.` : ''}`,
+                footer: `${pupils.length ? Math.round((mem / pupils.length) * 100) : 0}% of pupils${captains ? ` · ${captains} captain${captains === 1 ? '' : 's'}` : ''}`,
               };
             })}
           />
@@ -100,15 +100,10 @@ export function ClubsDashboardPage() {
       <Card padded style={{ marginTop: 18 }}>
         <CardHeader
           title="All clubs"
-          subtitle="Click any card to open"
           actions={
-            <button
-              type="button"
-              onClick={() => navigate('/admin/clubs/list')}
-              style={{ background: 'transparent', border: 'none', color: 'var(--navy)', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
-            >
-              View all →
-            </button>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/clubs/list')}>
+              View all clubs
+            </Button>
           }
         />
         <div className={styles.grid}>

@@ -62,31 +62,26 @@ export function TripsReportsPage() {
 
       <h3 className={styles.section}>Finance</h3>
       <div className={styles.kpis}>
-        <KpiTile label="Expected from pupils" value={Fmt.moneyPlain(stats.expected, trip.currency)} accent="var(--navy)" />
         <KpiTile
-          label="Collected"
-          value={Fmt.moneyPlain(stats.collected, trip.currency)}
-          hint={Fmt.percent(stats.expected ? stats.collected / stats.expected : 0)}
-          accent="var(--success)"
+          label="Still to collect from parents"
+          value={Fmt.moneyPlain(Math.max(0, stats.expected - stats.collected), trip.currency)}
+          hint={`${Fmt.moneyPlain(stats.collected, trip.currency)} collected of ${Fmt.moneyPlain(stats.expected, trip.currency)} (${Fmt.percent(stats.expected ? stats.collected / stats.expected : 0)})`}
         />
-        <KpiTile label="Bookings total" value={Fmt.moneyPlain(stats.bookingsTotal, trip.currency)} accent="var(--info)" />
         <KpiTile
-          label="Bookings paid"
-          value={Fmt.moneyPlain(stats.bookingsPaid, trip.currency)}
-          hint={`Outstanding ${Fmt.moneyPlain(Math.max(0, stats.bookingsTotal - stats.bookingsPaid), trip.currency)}`}
-          accent="var(--warning)"
+          label="Owed to suppliers"
+          value={Fmt.moneyPlain(Math.max(0, stats.bookingsTotal - stats.bookingsPaid), trip.currency)}
+          hint={`${Fmt.moneyPlain(stats.bookingsPaid, trip.currency)} paid of ${Fmt.moneyPlain(stats.bookingsTotal, trip.currency)}`}
         />
       </div>
 
       <h3 className={styles.section}>Compliance</h3>
       <div className={styles.kpis}>
-        <KpiTile label="Documents verified" value={`${stats.verifiedDocs} / ${documents.length}`} accent="var(--success)" />
         <KpiTile
-          label="Compliance %"
-          value={Fmt.percent(documents.length ? stats.verifiedDocs / documents.length : 0)}
-          accent="var(--info)"
+          label="Documents not yet verified"
+          value={documents.length - stats.verifiedDocs}
+          hint={`${stats.verifiedDocs} of ${documents.length} verified (${Fmt.percent(documents.length ? stats.verifiedDocs / documents.length : 0)})`}
         />
-        <KpiTile label="Flagged pupils" value={stats.flagged} accent="var(--crimson)" />
+        <KpiTile label="Flagged pupils" value={stats.flagged} />
       </div>
 
       <div className={styles.split}>

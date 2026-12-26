@@ -1,9 +1,10 @@
 import clsx from 'clsx';
+import { Link } from 'react-router-dom';
 import { Avatar, Badge, Card } from '../../design-system';
 import { STAFF_ROLE_META } from '../../lib/schema';
 import styles from './StaffCard.module.css';
 
-export function StaffCard({ staff, tripCount = 0, onClick }) {
+export function StaffCard({ staff, tripCount = 0, to }) {
   const role = STAFF_ROLE_META[staff.role] || STAFF_ROLE_META.other;
   const fullName = [staff.firstName, staff.lastName].filter(Boolean).join(' ') || '—';
 
@@ -11,9 +12,8 @@ export function StaffCard({ staff, tripCount = 0, onClick }) {
     <Card
       padded={false}
       className={clsx(styles.card, staff.active === false && styles.inactive)}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
+      as={Link}
+      to={to}
     >
       <div className={styles.body}>
         <Avatar name={fullName} colour={role.colour} size="md" />

@@ -14,7 +14,6 @@ import { PastTripsPage } from '../features/trips/routes/PastTrips';
 import { TripOverviewPage } from '../features/trips/routes/TripOverview';
 import { TripsRosterPage } from '../features/trips/routes/Roster';
 import { TripsItineraryPage } from '../features/trips/routes/Itinerary';
-import { TripsActivitiesPage } from '../features/trips/routes/Activities';
 import { TripsPaymentsPage } from '../features/trips/routes/Payments';
 import { TripsDocumentsPage } from '../features/trips/routes/Documents';
 import { TripsBookingsPage } from '../features/trips/routes/Bookings';
@@ -79,7 +78,8 @@ export const router = createBrowserRouter([
           { path: 'overview', element: <TripOverviewPage /> },
           { path: 'roster', element: <TripsRosterPage /> },
           { path: 'itinerary', element: <TripsItineraryPage /> },
-          { path: 'activities', element: <TripsActivitiesPage /> },
+          // Activities merged into the itinerary; keep old links working.
+          { path: 'activities', element: <Navigate to="../itinerary" replace /> },
           { path: 'payments', element: <TripsPaymentsPage /> },
           { path: 'documents', element: <TripsDocumentsPage /> },
           { path: 'bookings', element: <TripsBookingsPage /> },

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import {
   Avatar,
   Badge,
@@ -8,7 +8,6 @@ import {
   CardHeader,
   Confirm,
   EmptyState,
-  KpiTile,
   Select,
   Table,
   useToast,
@@ -18,7 +17,6 @@ import { useClubs } from '../../../lib/hooks/useClubs';
 import { useClubMembers } from '../../../lib/hooks/useClubMembers';
 import { usePupils } from '../../../lib/hooks/usePupils';
 import { useTrips } from '../../../lib/hooks/useTrips';
-import { useActiveTripId } from '../../../lib/hooks/useSettings';
 import { Enums } from '../../../lib/schema';
 import { Fmt } from '../../../lib/format';
 import { MemberPicker } from '../MemberPicker';
@@ -43,7 +41,6 @@ export function ClubDetailPage() {
   const { data: members, update: updateMember, remove: removeMember } = useClubMembers();
   const { data: pupils } = usePupils();
   const { data: trips } = useTrips();
-  const { setActiveTripId } = useActiveTripId();
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
@@ -124,6 +121,7 @@ export function ClubDetailPage() {
       width: 160,
       render: (r) => (
         <Select
+          aria-label={`Role for ${r.pupilName}`}
           value={r.role}
           onChange={(e) => changeRole(r.id, e.target.value)}
           onClick={(e) => e.stopPropagation()}
@@ -165,14 +163,9 @@ export function ClubDetailPage() {
     },
   ];
 
-  function openTrip(tripId) {
-    setActiveTripId(tripId);
-    navigate('/admin/trips');
-  }
-
   return (
     <PageContainer>
-      <div className={styles.banner} style={{ background: `linear-gradient(135deg, ${club.colour}, ${club.colour}dd)` }}>
+      <div className={styles.banner} style={{ background: club.colour }}>
         <button type="button" className={styles.back} onClick={() => navigate('/admin/clubs/list')}>
           ← All clubs
         </button>
@@ -180,7 +173,7 @@ export function ClubDetailPage() {
           <div className={styles.emoji}>{club.emoji}</div>
           <div className={styles.bannerText}>
             <div className={styles.eyebrow}>
-              {club.status} · {club.meetingDay} {club.meetingTime} · {club.venue || 'No venue set'}
+              {Fmt.capitalize(club.status)} · {club.meetingDay} {club.meetingTime} · {club.venue || 'No venue set'}
             </div>
             <h1 className={styles.title}>{club.name}</h1>
             <div className={styles.lead}>Led by {club.leadStaff || 'no lead assigned'}</div>
@@ -189,33 +182,23 @@ export function ClubDetailPage() {
             <Button variant="ghost" onClick={() => openEdit?.(club.id)}>
               Edit club
             </Button>
-            <Button variant="primary" onClick={() => setPickerOpen(true)}>
-              + Add member
-            </Button>
           </div>
         </div>
         {club.description ? <p className={styles.description}>{club.description}</p> : null}
       </div>
 
-      <div className={styles.kpis}>
-        <KpiTile label="Members" value={clubMembers.length} accent="var(--navy)" />
-        <KpiTile label="Captains" value={captains} hint="Leadership roles" accent="var(--gold)" />
-        <KpiTile label="Committee" value={committee} hint="Committee members" accent="var(--info)" />
-        <KpiTile label="Linked trips" value={linkedTrips.length} hint="Current + upcoming" accent="var(--success)" />
-      </div>
-
-      <Card padded>
+      <section>
         <CardHeader title="Linked trips" subtitle={`${linkedTrips.length} trip${linkedTrips.length === 1 ? '' : 's'}`} />
         {!linkedTrips.length ? (
           <p style={{ color: 'var(--grey-500)', fontSize: 13, margin: 0 }}>
-            No trips tagged with this club yet. In Trip Manager, use the Clubs field on the trip form.
+            No trips tagged with this club yet. In Trips, use the Clubs field on the trip form.
           </p>
         ) : (
           <div className={styles.tripGrid}>
             {linkedTrips.map((t) => {
               const enrolled = pupils.filter((p) => p.tripId === t.id).length;
               return (
-                <Card key={t.id} padded onClick={() => openTrip(t.id)} className={styles.tripRow}>
+                <Card key={t.id} as={Link} to={`/admin/trips/${t.id}/overview`} padded className={styles.tripRow}>
                   <div className={styles.tripHead}>
                     <Badge variant={STATUS_VARIANT[t.status] || 'neutral'}>{t.status}</Badge>
                     <span className={styles.tripCode}>{t.code}</span>
@@ -229,20 +212,18 @@ export function ClubDetailPage() {
             })}
           </div>
         )}
-      </Card>
+      </section>
 
-      <Card padded={false} style={{ marginTop: 18 }}>
-        <div style={{ padding: '16px 20px 0' }}>
-          <CardHeader
-            title="Members"
-            subtitle={`${clubMembers.length} active`}
-            actions={
-              <Button variant="primary" size="sm" onClick={() => setPickerOpen(true)}>
-                + Add member
-              </Button>
-            }
-          />
-        </div>
+      <section style={{ marginTop: 22 }}>
+        <CardHeader
+          title="Members"
+          subtitle={`${clubMembers.length} active · ${captains} captain${captains === 1 ? '' : 's'} · ${committee} on the committee`}
+          actions={
+            <Button variant="primary" size="sm" onClick={() => setPickerOpen(true)}>
+              + Add member
+            </Button>
+          }
+        />
         <Table
           columns={memberColumns}
           rows={memberRows}
@@ -260,7 +241,7 @@ export function ClubDetailPage() {
             />
           }
         />
-      </Card>
+      </section>
 
       <MemberPicker open={pickerOpen} onClose={() => setPickerOpen(false)} club={club} />
       <Confirm

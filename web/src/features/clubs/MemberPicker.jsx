@@ -83,13 +83,14 @@ export function MemberPicker({ open, onClose, club }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={add} disabled={!chosen.size}>
-            Add {chosen.size || ''}
+            {chosen.size ? `Add ${chosen.size} member${chosen.size === 1 ? '' : 's'}` : 'Add members'}
           </Button>
         </>
       }
     >
       <Input
         type="search"
+        aria-label="Search pupils"
         placeholder="Search by name, grade, guardian…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

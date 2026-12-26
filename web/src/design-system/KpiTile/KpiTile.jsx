@@ -3,7 +3,7 @@ import styles from './KpiTile.module.css';
 
 /**
  * Compact stat tile. Used for KPI dashboards.
- * `accent` paints the leading bar.
+ * `accent` colours the icon.
  */
 export function KpiTile({ label, value, hint, accent = 'var(--navy)', icon, className }) {
   return (

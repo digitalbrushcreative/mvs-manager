@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { usePupils } from '../../lib/hooks/usePupils';
@@ -22,6 +23,7 @@ const RELATIONSHIPS = ['parent', 'guardian', 'grandparent', 'aunt/uncle', 'sibli
 export function PupilForm({ open, onClose, pupilId }) {
   const isEdit = Boolean(pupilId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { data: trips } = useTrips();
   const { data: allPupils, create, update } = usePupils();
@@ -36,9 +38,11 @@ export function PupilForm({ open, onClose, pupilId }) {
     if (!open) return;
     setForm(existing ? { ...newPupil(), ...existing } : newPupil({ tripId: activeTripId }));
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing, activeTripId]);
 
   function setField(key, value) {
+    fe.clear(key);
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -49,12 +53,15 @@ export function PupilForm({ open, onClose, pupilId }) {
       toast.error('This trip is frozen — pupil records cannot be changed.');
       return;
     }
-    const required = ['admissionNo', 'firstName', 'lastName', 'guardianName', 'guardianPhone'];
-    const missing = required.filter((k) => !String(form[k] || '').trim());
-    if (missing.length) {
-      toast.error('Please fill all required fields');
-      return;
-    }
+    const blank = (k) => !String(form[k] || '').trim();
+    const ok = fe.check({
+      admissionNo: blank('admissionNo') && 'Enter the admission number.',
+      firstName: blank('firstName') && 'Enter a first name.',
+      lastName: blank('lastName') && 'Enter a last name.',
+      guardianName: blank('guardianName') && 'Enter the guardian’s name.',
+      guardianPhone: blank('guardianPhone') && 'Enter the guardian’s phone number.',
+    });
+    if (!ok) return;
     const payload = {
       ...form,
       admissionNo: form.admissionNo.trim(),
@@ -119,11 +126,11 @@ export function PupilForm({ open, onClose, pupilId }) {
           </>
         }
       >
-        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>
+        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', margin: '0 0 12px' }}>
           Pupil details
         </h4>
         <FormGrid columns={2}>
-          <FormField label="Admission No" required>
+          <FormField label="Admission number" required error={fe.errors.admissionNo}>
             <Input value={form.admissionNo} onChange={(e) => setField('admissionNo', e.target.value)} placeholder="652193" />
           </FormField>
           <FormField label="Grade" required>
@@ -135,10 +142,10 @@ export function PupilForm({ open, onClose, pupilId }) {
               ))}
             </Select>
           </FormField>
-          <FormField label="First name" required>
+          <FormField label="First name" required error={fe.errors.firstName}>
             <Input value={form.firstName} onChange={(e) => setField('firstName', e.target.value)} />
           </FormField>
-          <FormField label="Last name" required>
+          <FormField label="Last name" required error={fe.errors.lastName}>
             <Input value={form.lastName} onChange={(e) => setField('lastName', e.target.value)} />
           </FormField>
           <FormField label="Gender">
@@ -156,14 +163,14 @@ export function PupilForm({ open, onClose, pupilId }) {
           </FormField>
         </FormGrid>
 
-        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '24px 0 12px' }}>
+        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', margin: '24px 0 12px' }}>
           Guardian contact
         </h4>
         <FormGrid columns={2}>
-          <FormField label="Guardian name" required fullWidth>
+          <FormField label="Guardian name" required error={fe.errors.guardianName} fullWidth>
             <Input value={form.guardianName} onChange={(e) => setField('guardianName', e.target.value)} />
           </FormField>
-          <FormField label="Phone" required>
+          <FormField label="Phone" required error={fe.errors.guardianPhone}>
             <Input value={form.guardianPhone} onChange={(e) => setField('guardianPhone', e.target.value)} placeholder="0722 123 456" />
           </FormField>
           <FormField label="Email">
@@ -183,7 +190,7 @@ export function PupilForm({ open, onClose, pupilId }) {
           </FormField>
         </FormGrid>
 
-        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '24px 0 12px' }}>
+        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', margin: '24px 0 12px' }}>
           Additional information
         </h4>
         <FormGrid columns={1}>
@@ -222,8 +229,8 @@ export function PupilForm({ open, onClose, pupilId }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete pupil?"
-        message={`Remove ${form.firstName} ${form.lastName} from this trip? All related payments and documents will also be removed. This cannot be undone.`}
-        confirmLabel="Delete"
+        message={`Delete ${form.firstName} ${form.lastName}? Their payments and documents will also be deleted. This cannot be undone.`}
+        confirmLabel="Delete pupil"
         destructive
       />
     </>

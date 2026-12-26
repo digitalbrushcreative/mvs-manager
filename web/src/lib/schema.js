@@ -112,8 +112,11 @@ export const STAFF_ROLE_META = {
   admin: { label: 'Admin', colour: '#5b6e8f' },
   marketing: { label: 'Marketing', colour: '#8a4f7d' },
   operations: { label: 'Operations', colour: '#3a7d5e' },
-  medical: { label: 'Medical', colour: '#b85c5c' },
-  finance: { label: 'Finance', colour: '#a07a3a' },
+  medical: { label: 'Medical', colour: '#a85050' },
+  finance: { label: 'Finance', colour: '#876630' },
   support: { label: 'Support', colour: '#4a7a8a' },
   other: { label: 'Other', colour: '#6b6b6b' },
 };
+
+/** Display names for communication channels: as a label, and inside a sentence. */
+export const COMM_TYPE_LABEL = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp', letter: 'Letter' };

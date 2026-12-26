@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Button, Card, FormField, FormGrid, Input, useToast } from '../../design-system';
+import { Button, Card, FormField, FormGrid, Input } from '../../design-system';
 import { useAuth } from '../../lib/auth';
 import styles from './Login.module.css';
 
 export function LoginPage() {
   const { login } = useAuth();
-  const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -26,7 +25,6 @@ export function LoginPage() {
       navigate(target, { replace: true });
     } catch (err) {
       setError(err.message || 'Sign in failed');
-      toast.error('Sign in failed');
     } finally {
       setSubmitting(false);
     }
@@ -46,7 +44,11 @@ export function LoginPage() {
         </div>
 
         <form onSubmit={onSubmit}>
-          {error ? <div className={styles.error}>{error}</div> : null}
+          {error ? (
+            <div className={styles.error} role="alert">
+              {error}
+            </div>
+          ) : null}
 
           <FormGrid columns={1}>
             <FormField label="Email" required>
@@ -80,15 +82,18 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <div className={styles.hint}>
-          <strong>Demo credentials</strong>
-          <div>
-            Admin: <code>admin@mvs.test</code> / <code>admin123</code>
+        {import.meta.env.DEV ? (
+          // Development builds only: the local demo accounts.
+          <div className={styles.hint}>
+            <strong>Demo sign-in</strong>
+            <div>
+              Admin: <code>admin@mvs.test</code> / <code>admin123</code>
+            </div>
+            <div>
+              Parent: <code>parent@example.com</code> / <code>parent123</code>
+            </div>
           </div>
-          <div>
-            Parent: <code>parent@example.com</code> / <code>parent123</code>
-          </div>
-        </div>
+        ) : null}
 
         <Link className={styles.publicLink} to="/parent">
           Browse upcoming trips →
