@@ -55,7 +55,6 @@ export function TripBanner({ onEdit }) {
     { to: tripPath('payments'), label: 'Payments' },
     { to: tripPath('documents'), label: 'Documents' },
     { to: tripPath('bookings'), label: 'Bookings' },
-    { to: tripPath('activities'), label: 'Activities' },
     { to: tripPath('communications'), label: 'Messages' },
     { to: tripPath('interest'), label: 'Interest' },
     { to: tripPath('reports'), label: 'Reports' },
