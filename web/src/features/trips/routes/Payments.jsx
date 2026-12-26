@@ -106,6 +106,26 @@ export function TripsPaymentsPage() {
     ) },
   ];
 
+  const pupilName = useMemo(() => {
+    const map = new Map(pupils.map((p) => [p.id, `${p.firstName} ${p.lastName}`]));
+    return (id) => map.get(id) || 'Pupil no longer on roster';
+  }, [pupils]);
+
+  const history = payments.map((pm) => ({ ...pm, pupil: pupilName(pm.pupilId) }));
+
+  const historyColumns = [
+    { key: 'paidAt', header: 'Date', width: 120, sortable: true, sortAccessor: (r) => r.paidAt || r.createdAt || '', render: (r) => Fmt.date(r.paidAt || r.createdAt) },
+    { key: 'pupil', header: 'Pupil', sortable: true },
+    { key: 'method', header: 'Method', width: 140, render: (r) => (r.method ? r.method.charAt(0).toUpperCase() + r.method.slice(1).replace(/-/g, ' ') : '—') },
+    { key: 'reference', header: 'Reference', render: (r) => r.reference || '—' },
+    { key: 'amount', header: 'Amount', width: 120, align: 'right', sortable: true, sortAccessor: (r) => Number(r.amount || 0), render: (r) => Fmt.moneyPlain(Number(r.amount || 0), r.currency || trip?.currency) },
+  ];
+
+  function openEdit(id) {
+    setEditId(id);
+    setFormOpen(true);
+  }
+
   function openCreate() {
     setEditId(null);
     setFormOpen(true);
@@ -124,9 +144,11 @@ export function TripsPaymentsPage() {
       />
 
       <div className={styles.kpis}>
-        <KpiTile label="Expected" value={Fmt.moneyPlain(totals.expected, trip?.currency)} hint="Total pupils × cost" accent="var(--navy)" />
-        <KpiTile label="Collected" value={Fmt.moneyPlain(totals.collected, trip?.currency)} hint={`${Fmt.percent(totals.expected ? totals.collected / totals.expected : 0)} of expected`} accent="var(--success)" />
-        <KpiTile label="Outstanding" value={Fmt.moneyPlain(totals.outstanding, trip?.currency)} hint="Still to collect" accent="var(--crimson)" />
+        <KpiTile
+          label="Still to collect"
+          value={Fmt.moneyPlain(totals.outstanding, trip?.currency)}
+          hint={`${Fmt.moneyPlain(totals.collected, trip?.currency)} collected of ${Fmt.moneyPlain(totals.expected, trip?.currency)} expected (${Fmt.percent(totals.expected ? totals.collected / totals.expected : 0)})`}
+        />
       </div>
 
       {naughtyList.length ? (
@@ -171,13 +193,22 @@ export function TripsPaymentsPage() {
         </Card>
       ) : null}
 
-      <Card padded={false}>
-        <Table
-          columns={columns}
-          rows={rows}
-          empty={<EmptyState title="No pupils enrolled" description="Add pupils to the roster to start tracking their payments." />}
-        />
-      </Card>
+      <h2 className={styles.sectionTitle}>Balances by pupil</h2>
+      <Table
+        columns={columns}
+        rows={rows}
+        empty={<EmptyState title="No pupils enrolled" description="Add pupils to the roster to start tracking their payments." />}
+      />
+
+      <h2 className={styles.sectionTitle}>Payment history</h2>
+      <Table
+        columns={historyColumns}
+        rows={history}
+        defaultSort={{ key: 'paidAt', dir: 'desc' }}
+        onRowClick={(row) => openEdit(row.id)}
+        pageSize={20}
+        empty={<EmptyState title="No payments recorded" description="Payments you record appear here. Select one to edit or delete it." />}
+      />
 
       <PaymentForm open={formOpen} onClose={() => setFormOpen(false)} paymentId={editId} />
       <ChaseParentModal
