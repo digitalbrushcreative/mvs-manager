@@ -119,7 +119,7 @@ export function PupilForm({ open, onClose, pupilId }) {
           </>
         }
       >
-        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>
+        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', margin: '0 0 12px' }}>
           Pupil details
         </h4>
         <FormGrid columns={2}>
@@ -156,7 +156,7 @@ export function PupilForm({ open, onClose, pupilId }) {
           </FormField>
         </FormGrid>
 
-        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '24px 0 12px' }}>
+        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', margin: '24px 0 12px' }}>
           Guardian contact
         </h4>
         <FormGrid columns={2}>
@@ -183,7 +183,7 @@ export function PupilForm({ open, onClose, pupilId }) {
           </FormField>
         </FormGrid>
 
-        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '24px 0 12px' }}>
+        <h4 style={{ fontFamily: 'var(--display)', fontSize: 13, color: 'var(--navy-deep)', margin: '24px 0 12px' }}>
           Additional information
         </h4>
         <FormGrid columns={1}>

@@ -19,17 +19,6 @@
   padding-top: 12px;
 }
 
-.eyebrow {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--crimson);
-  margin-bottom: 4px;
-}
-
 .sectionTitle {
   font-family: var(--display);
   font-weight: 700;

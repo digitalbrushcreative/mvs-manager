@@ -18,8 +18,6 @@
   font-family: var(--display);
   font-weight: 700;
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--navy-deep);
   padding-right: 16px;
   border-right: 1px solid var(--grey-100);

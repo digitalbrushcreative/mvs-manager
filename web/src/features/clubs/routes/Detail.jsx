@@ -174,7 +174,7 @@ export function ClubDetailPage() {
           <div className={styles.emoji}>{club.emoji}</div>
           <div className={styles.bannerText}>
             <div className={styles.eyebrow}>
-              {club.status} · {club.meetingDay} {club.meetingTime} · {club.venue || 'No venue set'}
+              {Fmt.capitalize(club.status)} · {club.meetingDay} {club.meetingTime} · {club.venue || 'No venue set'}
             </div>
             <h1 className={styles.title}>{club.name}</h1>
             <div className={styles.lead}>Led by {club.leadStaff || 'no lead assigned'}</div>
@@ -182,9 +182,6 @@ export function ClubDetailPage() {
           <div className={styles.bannerActions}>
             <Button variant="ghost" onClick={() => openEdit?.(club.id)}>
               Edit club
-            </Button>
-            <Button variant="primary" onClick={() => setPickerOpen(true)}>
-              + Add member
             </Button>
           </div>
         </div>

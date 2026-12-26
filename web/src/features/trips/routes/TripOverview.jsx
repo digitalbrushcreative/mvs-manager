@@ -1,6 +1,4 @@
-import { useOutletContext } from 'react-router-dom';
 import {
-  Button,
   Card,
   CardHeader,
   Donut,
@@ -20,7 +18,6 @@ import styles from './Dashboard.module.css';
  * Replaces Section 1 of the old portfolio Dashboard.
  */
 export function TripOverviewPage() {
-  const { openEditTrip } = useOutletContext() || {};
   const { activeTripId } = useActiveTripId();
   const stats = useTripStats(activeTripId);
   const financials = useTripFinancials(activeTripId);
@@ -124,11 +121,6 @@ export function TripOverviewPage() {
           <CardHeader
             title={stats.trip.name}
             subtitle={`${stats.trip.code} · ${stats.trip.tripType}`}
-            actions={
-              <Button variant="ghost" size="sm" onClick={() => openEditTrip(activeTripId)}>
-                Edit trip
-              </Button>
-            }
           />
           <dl className={styles.tripFacts}>
             <div>

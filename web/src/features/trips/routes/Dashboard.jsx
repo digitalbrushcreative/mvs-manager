@@ -84,15 +84,11 @@ export function TripsDashboardPage() {
     <PageContainer>
       <header className={styles.sectionHead}>
         <div>
-          <span className={styles.eyebrow}>Across all trips</span>
           <h2 className={styles.sectionTitle}>Portfolio overview</h2>
           <p className={styles.sectionSub}>
             Aggregate stats and seat utilisation. Open Active Trips or Past Trips to drill into a specific trip.
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={openNewTrip}>
-          + New trip
-        </Button>
       </header>
 
       <div className={styles.kpis}>

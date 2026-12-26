@@ -37,15 +37,11 @@ export function ActiveTripsPage() {
     <PageContainer>
       <header className={styles.sectionHead}>
         <div>
-          <span className={styles.eyebrow}>In progress</span>
           <h2 className={styles.sectionTitle}>Active Trips</h2>
           <p className={styles.sectionSub}>
             Trips that are upcoming, in-progress, or closed with outstanding cash to collect.
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={openNewTrip}>
-          + New trip
-        </Button>
       </header>
 
       <Card padded={false}>

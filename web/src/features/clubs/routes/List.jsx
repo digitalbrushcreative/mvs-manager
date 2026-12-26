@@ -1,5 +1,5 @@
-import { Link, useOutletContext } from 'react-router-dom';
-import { Badge, Button, Card, EmptyState } from '../../../design-system';
+import { Link } from 'react-router-dom';
+import { Badge, Card, EmptyState } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
 import { PageHeader } from '../../../components/PageHeader/PageHeader';
 import { useClubs } from '../../../lib/hooks/useClubs';
@@ -14,7 +14,6 @@ const STATUS_VARIANT = {
 };
 
 export function ClubsListPage() {
-  const { openNew } = useOutletContext() || {};
   const { data: clubs } = useClubs();
   const { data: members } = useClubMembers();
   const { data: trips } = useTrips();
@@ -24,11 +23,6 @@ export function ClubsListPage() {
       <PageHeader
         title="Clubs"
         subtitle={`${clubs.length} club${clubs.length === 1 ? '' : 's'} across the school`}
-        actions={
-          <Button variant="primary" onClick={openNew}>
-            New club
-          </Button>
-        }
       />
 
       {!clubs.length ? (
