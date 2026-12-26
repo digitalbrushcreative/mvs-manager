@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useClubs } from '../../lib/hooks/useClubs';
@@ -19,6 +20,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 export function ClubForm({ open, onClose, clubId }) {
   const isEdit = Boolean(clubId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { data: clubs, create, update } = useClubs();
   const cascadeDelete = useClubDelete();
 
@@ -30,15 +32,13 @@ export function ClubForm({ open, onClose, clubId }) {
     if (!open) return;
     setForm(existing ? { ...newClub(), ...existing } : newClub());
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing]);
 
   const setField = (key, val) => setForm((f) => ({ ...f, [key]: val }));
 
   async function save() {
-    if (!form.name?.trim()) {
-      toast.error('Name is required');
-      return;
-    }
+    if (!fe.check({ name: !form.name?.trim() && 'Enter the club name.' })) return;
     const payload = {
       ...form,
       name: form.name.trim(),
@@ -99,7 +99,7 @@ export function ClubForm({ open, onClose, clubId }) {
         }
       >
         <FormGrid columns={2}>
-          <FormField label="Name" required fullWidth>
+          <FormField label="Name" required error={fe.errors.name} fullWidth>
             <Input value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="Debate Club" />
           </FormField>
           <FormField label="Emoji">

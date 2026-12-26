@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useStaff } from '../../lib/hooks/useStaff';
@@ -19,6 +20,7 @@ const EMPTY = newStaff();
 export function StaffForm({ open, onClose, staffId }) {
   const isEdit = Boolean(staffId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { data, create, update, remove } = useStaff();
   const { data: trips, replace: replaceTrips } = useTrips();
 
@@ -30,17 +32,20 @@ export function StaffForm({ open, onClose, staffId }) {
     if (!open) return;
     setForm(existing ? { ...EMPTY, ...existing } : newStaff());
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing]);
 
   function setField(key, value) {
+    fe.clear(key);
     setForm((f) => ({ ...f, [key]: value }));
   }
 
   async function save() {
-    if (!form.firstName.trim() || !form.lastName.trim()) {
-      toast.error('First and last name required');
-      return;
-    }
+    const ok = fe.check({
+      firstName: !form.firstName.trim() && 'Enter a first name.',
+      lastName: !form.lastName.trim() && 'Enter a last name.',
+    });
+    if (!ok) return;
     try {
       if (isEdit) {
         await update(staffId, { ...form });
@@ -103,10 +108,10 @@ export function StaffForm({ open, onClose, staffId }) {
         }
       >
         <FormGrid columns={2}>
-          <FormField label="First name" required>
+          <FormField label="First name" required error={fe.errors.firstName}>
             <Input value={form.firstName} onChange={(e) => setField('firstName', e.target.value)} required />
           </FormField>
-          <FormField label="Last name" required>
+          <FormField label="Last name" required error={fe.errors.lastName}>
             <Input value={form.lastName} onChange={(e) => setField('lastName', e.target.value)} required />
           </FormField>
           <FormField label="Role" required>

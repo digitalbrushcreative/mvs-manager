@@ -11,6 +11,7 @@ import {
   Input,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
@@ -54,6 +55,7 @@ export function TripsCommunicationsPage() {
   const { data: communications, create } = useCommunications(activeTripId);
   const { user } = useAuth();
   const toast = useToast();
+  const fe = useFieldErrors();
 
   const audienceIsInterest = (key) => key.startsWith('interest:');
 
@@ -85,14 +87,11 @@ export function TripsCommunicationsPage() {
       : recipients.filter((r) => !(isInterestAudience ? r[`parent${contactKey}`] : r[`guardian${contactKey}`])).length;
 
   async function send() {
-    if (!body.trim()) {
-      toast.error('Message body is required');
-      return;
-    }
-    if (type === 'email' && !subject.trim()) {
-      toast.error('Subject is required for emails');
-      return;
-    }
+    const ok = fe.check({
+      subject: type === 'email' && !subject.trim() && 'Enter a subject for the email.',
+      body: !body.trim() && 'Write the message.',
+    });
+    if (!ok) return;
     if (!recipients.length) {
       toast.error('No recipients match this audience');
       return;
@@ -178,15 +177,21 @@ export function TripsCommunicationsPage() {
               </Select>
             </FormField>
             {type === 'email' ? (
-              <FormField label="Subject" required fullWidth>
-                <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+              <FormField label="Subject" required fullWidth error={fe.errors.subject}>
+                <Input value={subject} onChange={(e) => {
+                    fe.clear('subject');
+                    setSubject(e.target.value);
+                  }} />
               </FormField>
             ) : null}
-            <FormField label="Message" required fullWidth>
+            <FormField label="Message" required fullWidth error={fe.errors.body}>
               <Textarea
                 rows={6}
                 value={body}
-                onChange={(e) => setBody(e.target.value)}
+                onChange={(e) => {
+                  fe.clear('body');
+                  setBody(e.target.value);
+                }}
                 placeholder="Type your message…"
               />
             </FormField>

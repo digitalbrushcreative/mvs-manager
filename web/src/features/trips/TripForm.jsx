@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useTrips } from '../../lib/hooks/useTrips';
@@ -23,6 +24,7 @@ const EMPTY = newTrip();
 export function TripForm({ open, onClose, tripId }) {
   const isEdit = Boolean(tripId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { data: trips, create, update } = useTrips();
   const cascadeDelete = useTripDelete();
   const { data: staff } = useStaff();
@@ -37,6 +39,7 @@ export function TripForm({ open, onClose, tripId }) {
     if (!open) return;
     setForm(existing ? { ...EMPTY, ...existing } : newTrip());
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing]);
 
   const enrolled = useMemo(
@@ -45,6 +48,7 @@ export function TripForm({ open, onClose, tripId }) {
   );
 
   function setField(key, value) {
+    fe.clear(key);
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -87,10 +91,14 @@ export function TripForm({ open, onClose, tripId }) {
   }
 
   async function save() {
-    if (!form.code?.trim() || !form.name?.trim() || !form.destination?.trim() || !form.startDate || !form.endDate) {
-      toast.error('Fill the required fields');
-      return;
-    }
+    const ok = fe.check({
+      code: !form.code?.trim() && 'Enter a trip code.',
+      name: !form.name?.trim() && 'Enter the trip name.',
+      destination: !form.destination?.trim() && 'Enter the destination.',
+      startDate: !form.startDate && 'Choose a start date.',
+      endDate: !form.endDate && 'Choose an end date.',
+    });
+    if (!ok) return;
     if (seatsTotal > 0 && used > seatsTotal) {
       toast.error(`Over capacity: ${used} seats needed but only ${seatsTotal} total.`);
       return;
@@ -160,7 +168,7 @@ export function TripForm({ open, onClose, tripId }) {
       >
         <Section number={1} title="Basics">
           <FormGrid columns={2}>
-            <FormField label="Trip code" required>
+            <FormField label="Trip code" required error={fe.errors.code}>
               <Input value={form.code} onChange={(e) => setField('code', e.target.value)} placeholder="MVS-MYS-26" />
             </FormField>
             <FormField label="Status">
@@ -181,10 +189,10 @@ export function TripForm({ open, onClose, tripId }) {
                 ))}
               </Select>
             </FormField>
-            <FormField label="Trip name" required fullWidth>
+            <FormField label="Trip name" required error={fe.errors.name} fullWidth>
               <Input value={form.name} onChange={(e) => setField('name', e.target.value)} />
             </FormField>
-            <FormField label="Destination" required fullWidth>
+            <FormField label="Destination" required error={fe.errors.destination} fullWidth>
               <Input
                 value={form.destination}
                 onChange={(e) => setField('destination', e.target.value)}
@@ -226,14 +234,14 @@ export function TripForm({ open, onClose, tripId }) {
 
         <Section number={2} title="Schedule & capacity">
           <FormGrid columns={2}>
-            <FormField label="Start date" required>
+            <FormField label="Start date" required error={fe.errors.startDate}>
               <Input
                 type="date"
                 value={form.startDate ? form.startDate.slice(0, 10) : ''}
                 onChange={(e) => setField('startDate', e.target.value)}
               />
             </FormField>
-            <FormField label="End date" required>
+            <FormField label="End date" required error={fe.errors.endDate}>
               <Input
                 type="date"
                 value={form.endDate ? form.endDate.slice(0, 10) : ''}

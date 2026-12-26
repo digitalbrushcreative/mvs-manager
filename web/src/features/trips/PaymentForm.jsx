@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { usePayments } from '../../lib/hooks/usePayments';
@@ -34,6 +35,7 @@ function emptyPayment(tripId) {
 export function PaymentForm({ open, onClose, paymentId, defaultPupilId = null }) {
   const isEdit = Boolean(paymentId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { data, create, update, remove } = usePayments();
   const { data: pupils } = usePupils(activeTripId);
@@ -61,20 +63,21 @@ export function PaymentForm({ open, onClose, paymentId, defaultPupilId = null })
       });
     }
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing, activeTripId, trip, defaultPupilId]);
 
-  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const setField = (k, v) => {
+    fe.clear(k);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   async function save() {
-    if (!form.pupilId) {
-      toast.error('Pick a pupil');
-      return;
-    }
     const amount = parseFloat(form.amount);
-    if (!amount || amount <= 0) {
-      toast.error('Enter a positive amount');
-      return;
-    }
+    const ok = fe.check({
+      pupilId: !form.pupilId && 'Choose a pupil.',
+      amount: !(amount > 0) && 'Enter an amount above zero.',
+    });
+    if (!ok) return;
     const payload = {
       ...form,
       tripId: activeTripId,
@@ -134,7 +137,7 @@ export function PaymentForm({ open, onClose, paymentId, defaultPupilId = null })
         }
       >
         <FormGrid columns={2}>
-          <FormField label="Pupil" required fullWidth>
+          <FormField label="Pupil" required error={fe.errors.pupilId} fullWidth>
             <Select value={form.pupilId} onChange={(e) => setField('pupilId', e.target.value)}>
               <option value="">Select pupil…</option>
               {pupils
@@ -147,7 +150,7 @@ export function PaymentForm({ open, onClose, paymentId, defaultPupilId = null })
                 ))}
             </Select>
           </FormField>
-          <FormField label="Amount" required>
+          <FormField label="Amount" required error={fe.errors.amount}>
             <Input
               type="number"
               min="0"

@@ -10,6 +10,7 @@ import {
   Input,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
@@ -54,6 +55,7 @@ export function ParentTripDetailPage() {
   const { tripId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const fe = useFieldErrors();
 
   const { data: trips } = useTrips();
   const { data: activities } = useActivities(tripId);
@@ -81,15 +83,20 @@ export function ParentTripDetailPage() {
     );
   }
 
-  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const setField = (k, v) => {
+    fe.clear(k);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   async function submit() {
-    const required = ['parentName', 'parentEmail', 'parentPhone', 'pupilName'];
-    const missing = required.filter((k) => !String(form[k] || '').trim());
-    if (missing.length) {
-      toast.error('Please fill all required fields');
-      return;
-    }
+    const blank = (k) => !String(form[k] || '').trim();
+    const ok = fe.check({
+      parentName: blank('parentName') && 'Enter your name.',
+      parentEmail: blank('parentEmail') && 'Enter your email address.',
+      parentPhone: blank('parentPhone') && 'Enter your phone number.',
+      pupilName: blank('pupilName') && 'Enter your child’s name.',
+    });
+    if (!ok) return;
     setSubmitting(true);
     try {
       await createInterest({
@@ -218,7 +225,7 @@ export function ParentTripDetailPage() {
 
             <h4 className={styles.sectionTitle}>Parent / guardian</h4>
             <FormGrid columns={2}>
-              <FormField label="Your name" required>
+              <FormField label="Your name" required error={fe.errors.parentName}>
                 <Input value={form.parentName} onChange={(e) => setField('parentName', e.target.value)} />
               </FormField>
               <FormField label="Relationship">
@@ -233,14 +240,14 @@ export function ParentTripDetailPage() {
                   ))}
                 </Select>
               </FormField>
-              <FormField label="Email" required>
+              <FormField label="Email" required error={fe.errors.parentEmail}>
                 <Input
                   type="email"
                   value={form.parentEmail}
                   onChange={(e) => setField('parentEmail', e.target.value)}
                 />
               </FormField>
-              <FormField label="Phone" required>
+              <FormField label="Phone" required error={fe.errors.parentPhone}>
                 <Input value={form.parentPhone} onChange={(e) => setField('parentPhone', e.target.value)} />
               </FormField>
             </FormGrid>
@@ -249,7 +256,7 @@ export function ParentTripDetailPage() {
               Pupil
             </h4>
             <FormGrid columns={2}>
-              <FormField label="Pupil name" required fullWidth>
+              <FormField label="Pupil name" required error={fe.errors.pupilName} fullWidth>
                 <Input value={form.pupilName} onChange={(e) => setField('pupilName', e.target.value)} />
               </FormField>
               <FormField label="Grade">

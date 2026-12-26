@@ -7,6 +7,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useCommunications } from '../../lib/hooks/useCommunications';
@@ -23,6 +24,7 @@ import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '
  */
 export function ChaseParentModal({ open, onClose, target }) {
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { create } = useCommunications(activeTripId);
   const { user } = useAuth();
@@ -36,6 +38,7 @@ export function ChaseParentModal({ open, onClose, target }) {
     if (!open || !target) return;
     const hasEmail = Boolean(target.guardianEmail);
     setType(hasEmail ? 'email' : 'sms');
+    fe.reset();
     setSubject(`Outstanding balance — ${target.tripName}`);
     setBody(
       `Hi ${target.guardianName || 'there'},\n\n` +
@@ -61,14 +64,11 @@ export function ChaseParentModal({ open, onClose, target }) {
   });
 
   async function send() {
-    if (!body.trim()) {
-      toast.error('Message body is required');
-      return;
-    }
-    if (type === 'email' && !subject.trim()) {
-      toast.error('Subject is required for emails');
-      return;
-    }
+    const ok = fe.check({
+      subject: type === 'email' && !subject.trim() && 'Enter a subject for the email.',
+      body: !body.trim() && 'Write the message.',
+    });
+    if (!ok) return;
     if (!channelOk) {
       toast.error(
         type === 'email'
@@ -153,12 +153,18 @@ export function ChaseParentModal({ open, onClose, target }) {
           />
         </FormField>
         {type === 'email' ? (
-          <FormField label="Subject" required fullWidth>
-            <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <FormField label="Subject" required fullWidth error={fe.errors.subject}>
+            <Input value={subject} onChange={(e) => {
+                    fe.clear('subject');
+                    setSubject(e.target.value);
+                  }} />
           </FormField>
         ) : null}
-        <FormField label="Message" required fullWidth>
-          <Textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
+        <FormField label="Message" required fullWidth error={fe.errors.body}>
+          <Textarea rows={8} value={body} onChange={(e) => {
+                  fe.clear('body');
+                  setBody(e.target.value);
+                }} />
         </FormField>
       </FormGrid>
     </Modal>

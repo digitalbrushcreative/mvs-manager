@@ -7,6 +7,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useCommunications } from '../../lib/hooks/useCommunications';
@@ -24,6 +25,7 @@ import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '
  */
 export function MessageInterestModal({ open, onClose, interest }) {
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { create } = useCommunications(activeTripId);
   const { update: updateInterest } = useInterests(activeTripId);
@@ -38,6 +40,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
     if (!open || !interest) return;
     const hasEmail = Boolean(interest.parentEmail);
     setType(hasEmail ? 'email' : 'sms');
+    fe.reset();
     setSubject('');
     setBody('');
   }, [open, interest]);
@@ -57,14 +60,11 @@ export function MessageInterestModal({ open, onClose, interest }) {
   });
 
   async function send() {
-    if (!body.trim()) {
-      toast.error('Message body is required');
-      return;
-    }
-    if (type === 'email' && !subject.trim()) {
-      toast.error('Subject is required for emails');
-      return;
-    }
+    const ok = fe.check({
+      subject: type === 'email' && !subject.trim() && 'Enter a subject for the email.',
+      body: !body.trim() && 'Write the message.',
+    });
+    if (!ok) return;
     if (!channelOk) {
       toast.error(
         type === 'email'
@@ -155,15 +155,21 @@ export function MessageInterestModal({ open, onClose, interest }) {
           />
         </FormField>
         {type === 'email' ? (
-          <FormField label="Subject" required fullWidth>
-            <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <FormField label="Subject" required fullWidth error={fe.errors.subject}>
+            <Input value={subject} onChange={(e) => {
+                    fe.clear('subject');
+                    setSubject(e.target.value);
+                  }} />
           </FormField>
         ) : null}
-        <FormField label="Message" required fullWidth>
+        <FormField label="Message" required fullWidth error={fe.errors.body}>
           <Textarea
             rows={6}
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => {
+                  fe.clear('body');
+                  setBody(e.target.value);
+                }}
             placeholder={`Hi ${interest.parentName}, thanks for your interest in this trip…`}
           />
         </FormField>

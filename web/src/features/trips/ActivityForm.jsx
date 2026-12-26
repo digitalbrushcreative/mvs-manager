@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useActivities } from '../../lib/hooks/useActivities';
@@ -38,6 +39,7 @@ function emptyActivity(tripId) {
 export function ActivityForm({ open, onClose, activityId, defaultDay }) {
   const isEdit = Boolean(activityId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { data: trips } = useTrips();
   const { data, create, update, remove } = useActivities();
@@ -58,19 +60,20 @@ export function ActivityForm({ open, onClose, activityId, defaultDay }) {
       setForm(blank);
     }
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing, activeTripId, defaultDay]);
 
-  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const setField = (k, v) => {
+    fe.clear(k);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   async function save() {
     if (frozen) {
       toast.error('This trip is frozen — activities cannot be changed.');
       return;
     }
-    if (!form.title?.trim()) {
-      toast.error('Title is required');
-      return;
-    }
+    if (!fe.check({ title: !form.title?.trim() && 'Enter a title.' })) return;
     const payload = {
       ...form,
       tripId: activeTripId,
@@ -131,7 +134,7 @@ export function ActivityForm({ open, onClose, activityId, defaultDay }) {
         }
       >
         <FormGrid columns={2}>
-          <FormField label="Title" required fullWidth>
+          <FormField label="Title" required error={fe.errors.title} fullWidth>
             <Input value={form.title} onChange={(e) => setField('title', e.target.value)} />
           </FormField>
           <FormField label="Day">

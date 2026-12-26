@@ -8,6 +8,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useBookings } from '../../lib/hooks/useBookings';
@@ -44,6 +45,7 @@ function emptyBooking(tripId, currency = 'USD') {
 export function BookingForm({ open, onClose, bookingId }) {
   const isEdit = Boolean(bookingId);
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { data, create, update, remove } = useBookings();
   const { data: trips } = useTrips();
@@ -66,9 +68,13 @@ export function BookingForm({ open, onClose, bookingId }) {
       setForm(emptyBooking(activeTripId, trip?.currency || 'USD'));
     }
     setConfirmDelete(false);
+    fe.reset();
   }, [open, existing, activeTripId, trip]);
 
-  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const setField = (k, v) => {
+    fe.clear(k);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
   const { frozen } = isTripFrozen(trip);
 
   async function save() {
@@ -76,10 +82,7 @@ export function BookingForm({ open, onClose, bookingId }) {
       toast.error('This trip is frozen — bookings cannot be changed.');
       return;
     }
-    if (!form.title?.trim()) {
-      toast.error('Title is required');
-      return;
-    }
+    if (!fe.check({ title: !form.title?.trim() && 'Enter a title.' })) return;
     const payload = {
       ...form,
       tripId: activeTripId,
@@ -163,7 +166,7 @@ export function BookingForm({ open, onClose, bookingId }) {
               ))}
             </Select>
           </FormField>
-          <FormField label="Title" required fullWidth>
+          <FormField label="Title" required error={fe.errors.title} fullWidth>
             <Input value={form.title} onChange={(e) => setField('title', e.target.value)} />
           </FormField>
           <FormField label="Supplier">
