@@ -82,15 +82,18 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <div className={styles.hint}>
-          <strong>Demo credentials</strong>
-          <div>
-            Admin: <code>admin@mvs.test</code> / <code>admin123</code>
+        {import.meta.env.DEV ? (
+          // Development builds only: the local demo accounts.
+          <div className={styles.hint}>
+            <strong>Demo sign-in</strong>
+            <div>
+              Admin: <code>admin@mvs.test</code> / <code>admin123</code>
+            </div>
+            <div>
+              Parent: <code>parent@example.com</code> / <code>parent123</code>
+            </div>
           </div>
-          <div>
-            Parent: <code>parent@example.com</code> / <code>parent123</code>
-          </div>
-        </div>
+        ) : null}
 
         <Link className={styles.publicLink} to="/parent">
           Browse upcoming trips →
