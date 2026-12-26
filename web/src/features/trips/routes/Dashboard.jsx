@@ -40,7 +40,11 @@ function SeatBar({ row }) {
         <strong style={{ color: over ? 'var(--crimson)' : almost ? 'var(--warning-text)' : 'var(--navy-darker)' }}>
           {used}/{total}
         </strong>
-        <span> · {enrolled}p · {chap}c · {par}f</span>
+        <span>
+          {' '}
+          · {enrolled} pupils · {chap} chaperones · {par} parents
+          {over ? ' · over capacity' : almost ? ' · nearly full' : ''}
+        </span>
       </div>
     </div>
   );

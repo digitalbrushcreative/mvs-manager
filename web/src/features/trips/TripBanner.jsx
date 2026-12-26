@@ -39,7 +39,7 @@ export function TripBanner({ onEdit }) {
   const countdown =
     stats.daysUntil != null
       ? stats.daysUntil > 0
-        ? `T-${stats.daysUntil} days`
+        ? `In ${stats.daysUntil} day${stats.daysUntil === 1 ? '' : 's'}`
         : stats.daysUntil === 0
         ? 'Departing today'
         : `${Math.abs(stats.daysUntil)} days ago`
@@ -99,9 +99,9 @@ export function TripBanner({ onEdit }) {
             </span>
             <span>
               <strong>{stats.seatsUsed}</strong>/{stats.seatsTotal} seats · {stats.enrolled} pupils ·{' '}
-              {stats.assignedStaffCount}/{stats.chaperones} chap · {stats.parentsJoining} parent
+              {stats.assignedStaffCount}/{stats.chaperones} chaperones · {stats.parentsJoining} parent
               {stats.parentsJoining === 1 ? '' : 's'}
-              {stats.overCapacity ? ' · over!' : ''}
+              {stats.overCapacity ? ' · over capacity' : ''}
             </span>
             <span>
               <strong>{Fmt.moneyPlain(trip.costPerPupil, trip.currency)}</strong> / pupil

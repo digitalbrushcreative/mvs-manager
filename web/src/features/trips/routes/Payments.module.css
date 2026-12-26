@@ -16,7 +16,7 @@
 
 .naughtyRow {
   display: grid;
-  grid-template-columns: 36px 1fr auto auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
@@ -29,14 +29,6 @@
 .naughtyRow:hover {
   background: var(--white);
   border-color: var(--crimson);
-}
-
-.naughtyRank {
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--crimson);
-  text-align: center;
 }
 
 .naughtyWho {
@@ -68,11 +60,11 @@
 
 @media (max-width: 600px) {
   .naughtyRow {
-    grid-template-columns: 28px 1fr auto;
+    grid-template-columns: 1fr auto;
     gap: 10px;
   }
   .naughtyRow > button {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     justify-self: end;
   }
 }

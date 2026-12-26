@@ -74,7 +74,7 @@ export function ClubsDashboardPage() {
                 accent: c.colour,
                 total: pupils.length,
                 segments: [{ value: mem, colour: c.colour }],
-                footer: `${pupils.length ? Math.round((mem / pupils.length) * 100) : 0}% of pupils${captains ? ` · ${captains} capt.` : ''}`,
+                footer: `${pupils.length ? Math.round((mem / pupils.length) * 100) : 0}% of pupils${captains ? ` · ${captains} captain${captains === 1 ? '' : 's'}` : ''}`,
               };
             })}
           />

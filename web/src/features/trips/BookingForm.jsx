@@ -178,7 +178,7 @@ export function BookingForm({ open, onClose, bookingId }) {
           <FormField label="Time">
             <Input value={form.time} placeholder="08:30" onChange={(e) => setField('time', e.target.value)} />
           </FormField>
-          <FormField label="Pax">
+          <FormField label="People">
             <Input type="number" min="0" value={form.pax} onChange={(e) => setField('pax', e.target.value)} />
           </FormField>
           <FormField label="Unit price">

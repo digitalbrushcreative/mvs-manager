@@ -123,7 +123,7 @@ export function PupilForm({ open, onClose, pupilId }) {
           Pupil details
         </h4>
         <FormGrid columns={2}>
-          <FormField label="Admission No" required>
+          <FormField label="Admission number" required>
             <Input value={form.admissionNo} onChange={(e) => setField('admissionNo', e.target.value)} placeholder="652193" />
           </FormField>
           <FormField label="Grade" required>

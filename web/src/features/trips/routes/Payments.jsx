@@ -127,19 +127,17 @@ export function TripsPaymentsPage() {
         <KpiTile label="Expected" value={Fmt.moneyPlain(totals.expected, trip?.currency)} hint="Total pupils × cost" accent="var(--navy)" />
         <KpiTile label="Collected" value={Fmt.moneyPlain(totals.collected, trip?.currency)} hint={`${Fmt.percent(totals.expected ? totals.collected / totals.expected : 0)} of expected`} accent="var(--success)" />
         <KpiTile label="Outstanding" value={Fmt.moneyPlain(totals.outstanding, trip?.currency)} hint="Still to collect" accent="var(--crimson)" />
-        <KpiTile label="Records" value={payments.length} hint="Payment entries" accent="var(--info)" />
       </div>
 
       {naughtyList.length ? (
         <Card padded style={{ marginBottom: 14 }}>
           <CardHeader
-            title="🎯 Top 5 to chase"
-            subtitle="Largest outstanding balances on this trip — click Chase to send a reminder."
+            title="Largest outstanding balances"
+            subtitle="The five largest balances on this trip."
           />
           <ol className={styles.naughty}>
-            {naughtyList.map((r, idx) => (
+            {naughtyList.map((r) => (
               <li key={r.pupilId} className={styles.naughtyRow}>
-                <span className={styles.naughtyRank}>#{idx + 1}</span>
                 <div className={styles.naughtyWho}>
                   <div className={styles.naughtyName}>
                     {r.guardianName || '(no guardian on file)'}
@@ -155,7 +153,7 @@ export function TripsPaymentsPage() {
                   {Fmt.moneyPlain(r.balance, r.currency)}
                 </div>
                 <Button
-                  variant="primary"
+                  variant="ghost"
                   size="sm"
                   onClick={() => setChaseTarget(r)}
                   disabled={!r.guardianEmail && !r.guardianPhone}
@@ -165,7 +163,7 @@ export function TripsPaymentsPage() {
                       : 'Send a reminder'
                   }
                 >
-                  Chase
+                  Send reminder
                 </Button>
               </li>
             ))}

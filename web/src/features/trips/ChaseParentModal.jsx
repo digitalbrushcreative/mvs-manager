@@ -103,7 +103,7 @@ export function ChaseParentModal({ open, onClose, target }) {
     <Modal
       open={open}
       onClose={onClose}
-      title={`Chase ${target.guardianName || target.pupilName}`}
+      title={`Payment reminder to ${target.guardianName || target.pupilName}`}
       subtitle={`${target.pupilName} · balance ${Fmt.moneyPlain(target.balance, target.currency)}`}
       size="md"
       footer={
