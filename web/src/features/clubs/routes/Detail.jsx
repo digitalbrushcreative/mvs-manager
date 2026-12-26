@@ -8,7 +8,6 @@ import {
   CardHeader,
   Confirm,
   EmptyState,
-  KpiTile,
   Select,
   Table,
   useToast,
@@ -188,14 +187,7 @@ export function ClubDetailPage() {
         {club.description ? <p className={styles.description}>{club.description}</p> : null}
       </div>
 
-      <div className={styles.kpis}>
-        <KpiTile label="Members" value={clubMembers.length} accent="var(--navy)" />
-        <KpiTile label="Captains" value={captains} hint="Leadership roles" accent="var(--gold)" />
-        <KpiTile label="Committee" value={committee} hint="Committee members" accent="var(--info)" />
-        <KpiTile label="Linked trips" value={linkedTrips.length} hint="Current + upcoming" accent="var(--success)" />
-      </div>
-
-      <Card padded>
+      <section>
         <CardHeader title="Linked trips" subtitle={`${linkedTrips.length} trip${linkedTrips.length === 1 ? '' : 's'}`} />
         {!linkedTrips.length ? (
           <p style={{ color: 'var(--grey-500)', fontSize: 13, margin: 0 }}>
@@ -220,20 +212,18 @@ export function ClubDetailPage() {
             })}
           </div>
         )}
-      </Card>
+      </section>
 
-      <Card padded={false} style={{ marginTop: 18 }}>
-        <div style={{ padding: '16px 20px 0' }}>
-          <CardHeader
-            title="Members"
-            subtitle={`${clubMembers.length} active`}
-            actions={
-              <Button variant="primary" size="sm" onClick={() => setPickerOpen(true)}>
-                + Add member
-              </Button>
-            }
-          />
-        </div>
+      <section style={{ marginTop: 22 }}>
+        <CardHeader
+          title="Members"
+          subtitle={`${clubMembers.length} active · ${captains} captain${captains === 1 ? '' : 's'} · ${committee} on the committee`}
+          actions={
+            <Button variant="primary" size="sm" onClick={() => setPickerOpen(true)}>
+              + Add member
+            </Button>
+          }
+        />
         <Table
           columns={memberColumns}
           rows={memberRows}
@@ -251,7 +241,7 @@ export function ClubDetailPage() {
             />
           }
         />
-      </Card>
+      </section>
 
       <MemberPicker open={pickerOpen} onClose={() => setPickerOpen(false)} club={club} />
       <Confirm

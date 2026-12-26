@@ -98,10 +98,11 @@ export function TripsBookingsPage() {
       ) : null}
 
       <div className={styles.kpis}>
-        <KpiTile label="Total cost" value={Fmt.moneyPlain(totals.total, trip?.currency)} accent="var(--navy)" />
-        <KpiTile label="Paid out" value={Fmt.moneyPlain(totals.paid, trip?.currency)} accent="var(--success)" />
-        <KpiTile label="Outstanding" value={Fmt.moneyPlain(Math.max(0, totals.total - totals.paid), trip?.currency)} accent="var(--crimson)" />
-        <KpiTile label="Confirmed" value={counts.confirmed} hint={`of ${bookings.length} total`} accent="var(--info)" />
+        <KpiTile
+          label="Owed to suppliers"
+          value={Fmt.moneyPlain(Math.max(0, totals.total - totals.paid), trip?.currency)}
+          hint={`${Fmt.moneyPlain(totals.paid, trip?.currency)} paid of ${Fmt.moneyPlain(totals.total, trip?.currency)}`}
+        />
       </div>
 
       <Card padded style={{ marginBottom: 14 }}>
