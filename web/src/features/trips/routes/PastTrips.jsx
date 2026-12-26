@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Table } from '../../../design-system';
+import { Badge, EmptyState, Table } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
 import { useTripBuckets } from '../../../lib/hooks/useTripBuckets';
 import { useTripNavigation } from '../../../lib/hooks/useTripNavigation';
@@ -35,8 +35,7 @@ export function PastTripsPage() {
         </div>
       </header>
 
-      <Card padded={false}>
-        <Table
+      <Table
           columns={[
             {
               key: 'trip',
@@ -68,7 +67,6 @@ export function PastTripsPage() {
           rows={past}
           onRowClick={(row) => switchTrip(row.trip.id)}
         />
-      </Card>
     </PageContainer>
   );
 }

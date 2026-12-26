@@ -1,11 +1,42 @@
 import { useOutletContext } from 'react-router-dom';
-import { Badge, Button, Card, CardHeader, EmptyState, Table } from '../../../design-system';
+import { Badge, Button, EmptyState, Table } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
 import { useTripBuckets } from '../../../lib/hooks/useTripBuckets';
 import { useTripNavigation } from '../../../lib/hooks/useTripNavigation';
 import { isTripFrozen } from '../../../lib/tripFreeze';
 import { Fmt } from '../../../lib/format';
 import styles from './Dashboard.module.css';
+
+function SeatBar({ row }) {
+  const enrolled = row.pupils;
+  const chap = row.trip.chaperones || 0;
+  const par = row.trip.parentsJoining || 0;
+  const total = row.trip.seatsTotal || 0;
+  const used = enrolled + chap + par;
+  const denom = total || used || 1;
+  const pct = (v) => `${Math.min(100, (v / denom) * 100)}%`;
+  const over = used > total;
+  const almost = !over && total > 0 && used / total >= 0.9;
+  return (
+    <div className={styles.seatBar}>
+      <div className={styles.seatBarTrack}>
+        <span style={{ width: pct(enrolled), background: 'var(--navy)' }} />
+        <span style={{ width: pct(chap), background: 'var(--gold)' }} />
+        <span style={{ width: pct(par), background: 'var(--info)' }} />
+      </div>
+      <div className={styles.seatBarMeta}>
+        <strong style={{ color: over ? 'var(--crimson)' : almost ? 'var(--warning-text)' : 'var(--navy-darker)' }}>
+          {used}/{total}
+        </strong>
+        <span>
+          {' '}
+          · {enrolled} pupils · {chap} chaperones · {par} parents
+          {over ? ' · over capacity' : almost ? ' · nearly full' : ''}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Active Trips — anything still requiring attention. A trip is "active" if:
@@ -44,8 +75,7 @@ export function ActiveTripsPage() {
         </div>
       </header>
 
-      <Card padded={false}>
-        <Table
+      <Table
           columns={[
             {
               key: 'trip',
@@ -66,6 +96,14 @@ export function ActiveTripsPage() {
                   </div>
                 </div>
               ),
+            },
+            {
+              key: 'seats',
+              header: 'Seats',
+              width: 200,
+              sortable: true,
+              sortAccessor: (r) => (r.trip.seatsTotal || 0) - (r.pupils + (r.trip.chaperones || 0) + (r.trip.parentsJoining || 0)),
+              render: (r) => <SeatBar row={r} />,
             },
             {
               key: 'expected',
@@ -102,7 +140,6 @@ export function ActiveTripsPage() {
           rows={active}
           onRowClick={(row) => switchTrip(row.trip.id)}
         />
-      </Card>
     </PageContainer>
   );
 }
