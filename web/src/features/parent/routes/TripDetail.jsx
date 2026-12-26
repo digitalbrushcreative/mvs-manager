@@ -59,7 +59,8 @@ export function ParentTripDetailPage() {
   const { data: activities } = useActivities(tripId);
   const { create: createInterest } = useInterests();
 
-  const trip = trips.find((t) => t.id === tripId);
+  // Drafts aren't public: parents only see a trip once it is open.
+  const trip = trips.find((t) => t.id === tripId && t.status !== 'draft');
   const [form, setForm] = useState(EMPTY_INTEREST);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);

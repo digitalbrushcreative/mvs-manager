@@ -48,7 +48,7 @@ function publicClubs() {
 
 router.get('/trips', (_req, res) => {
   const trips = readKey(TRIPS_KEY) || [];
-  const hidden = new Set(['cancelled', 'complete']);
+  const hidden = new Set(['draft', 'cancelled', 'complete']);
   res.json(trips.filter(t => !hidden.has(t.status)).map(publicTrip));
 });
 
@@ -67,7 +67,7 @@ router.post('/interests', (req, res) => {
   }
 
   const trips = readKey(TRIPS_KEY) || [];
-  if (!trips.find(t => t.id === tripId)) {
+  if (!trips.find(t => t.id === tripId && t.status !== 'draft')) {
     return res.status(400).json({ error: 'unknown tripId' });
   }
 
