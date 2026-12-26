@@ -1,4 +1,4 @@
-import { Link, useRouteError, isRouteErrorResponse } from 'react-router-dom';
+import { useNavigate, useRouteError, isRouteErrorResponse } from 'react-router-dom';
 import { Button, Card } from '../../design-system';
 import { Crest } from '../../components/Crest/Crest';
 import styles from './ErrorBoundary.module.css';
@@ -57,6 +57,7 @@ function detailsText(error) {
 
 export function ErrorBoundary() {
   const error = useRouteError();
+  const navigate = useNavigate();
   const { code, title, description } = describe(error);
   const details = detailsText(error);
   const isDev = import.meta.env?.DEV;
@@ -75,9 +76,9 @@ export function ErrorBoundary() {
           <Button variant="secondary" onClick={() => window.location.reload()}>
             Reload page
           </Button>
-          <Link to="/">
-            <Button variant="primary">Go home</Button>
-          </Link>
+          <Button variant="primary" onClick={() => navigate('/')}>
+            Go home
+          </Button>
         </div>
 
         {isDev && details ? (
