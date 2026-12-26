@@ -32,6 +32,15 @@
   color: var(--navy);
 }
 
+.sortBtn {
+  all: unset;
+  cursor: pointer;
+}
+.sortBtn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
 .headerInner {
   display: inline-flex;
   align-items: center;
@@ -65,6 +74,10 @@
 }
 .clickable:hover {
   background: var(--grey-50);
+}
+.clickable:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
 }
 
 .pager {

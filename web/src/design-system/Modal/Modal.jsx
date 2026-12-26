@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import styles from './Modal.module.css';
@@ -8,6 +8,16 @@ import styles from './Modal.module.css';
  * Sizes: sm, md (default), lg, xl
  */
 export function Modal({ open, onClose, title, subtitle, size = 'md', footer, children }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+
+  // Move focus into the dialog when it opens, unless a field inside already has it.
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.contains(document.activeElement)) dialog.focus();
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     function onKey(e) {
@@ -26,11 +36,18 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', footer, chi
 
   return createPortal(
     <div className={styles.backdrop} onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className={clsx(styles.dialog, styles[`dialog_${size}`])} role="dialog" aria-modal="true">
+      <div
+        className={clsx(styles.dialog, styles[`dialog_${size}`])}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
+        ref={dialogRef}
+      >
         {(title || subtitle) && (
           <header className={styles.header}>
             <div>
-              {title ? <h2 className={styles.title}>{title}</h2> : null}
+              {title ? <h2 className={styles.title} id={titleId}>{title}</h2> : null}
               {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
             </div>
             <button type="button" className={styles.close} onClick={onClose} aria-label="Close">

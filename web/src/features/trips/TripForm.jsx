@@ -211,6 +211,7 @@ export function TripForm({ open, onClose, tripId }) {
                         key={c.id}
                         className={active ? styles.chipActive : styles.chip}
                         style={active ? { background: c.colour, borderColor: c.colour, color: '#fff' } : undefined}
+                        aria-pressed={active}
                         onClick={() => toggleClub(c.id)}
                       >
                         {c.emoji} {c.name}
@@ -294,6 +295,7 @@ export function TripForm({ open, onClose, tripId }) {
                           key={s.id}
                           className={active ? styles.chipActive : styles.chip}
                           style={active ? { background: colour, borderColor: colour, color: '#fff' } : undefined}
+                          aria-pressed={active}
                           onClick={() => toggleStaff(s.id)}
                           title={s.title || s.role}
                         >
