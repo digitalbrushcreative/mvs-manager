@@ -25,7 +25,7 @@
 }
 .badge_warning {
   background: var(--warning-soft);
-  color: var(--warning);
+  color: var(--warning-text);
 }
 .badge_danger {
   background: var(--crimson-soft);
@@ -33,5 +33,5 @@
 }
 .badge_gold {
   background: var(--gold-soft);
-  color: var(--warning);
+  color: var(--warning-text);
 }

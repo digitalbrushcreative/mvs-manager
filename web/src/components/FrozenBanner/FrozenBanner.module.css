@@ -17,7 +17,7 @@
 
 .title {
   font-weight: 700;
-  color: var(--warning);
+  color: var(--warning-text);
   font-size: 13px;
   margin-bottom: 2px;
 }

@@ -37,7 +37,7 @@ function SeatBar({ row }) {
         <span style={{ width: pct(par), background: 'var(--info)' }} />
       </div>
       <div className={styles.seatBarMeta}>
-        <strong style={{ color: over ? 'var(--crimson)' : almost ? 'var(--warning)' : 'var(--navy-darker)' }}>
+        <strong style={{ color: over ? 'var(--crimson)' : almost ? 'var(--warning-text)' : 'var(--navy-darker)' }}>
           {used}/{total}
         </strong>
         <span> · {enrolled}p · {chap}c · {par}f</span>
