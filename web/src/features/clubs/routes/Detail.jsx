@@ -122,6 +122,7 @@ export function ClubDetailPage() {
       width: 160,
       render: (r) => (
         <Select
+          aria-label={`Role for ${r.pupilName}`}
           value={r.role}
           onChange={(e) => changeRole(r.id, e.target.value)}
           onClick={(e) => e.stopPropagation()}

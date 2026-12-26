@@ -88,10 +88,14 @@ export function TripsRosterPage() {
         <div>
           <div style={{ fontWeight: 600, color: 'var(--navy-darker)' }}>
             {row.firstName} {row.lastName}
-            {row.flagged ? ' 🚩' : ''}
+            {row.flagged ? (
+              <span role="img" aria-label="Flagged for follow-up" title="Flagged for follow-up">
+                {' 🚩'}
+              </span>
+            ) : null}
           </div>
           <div style={{ fontSize: 11, color: 'var(--grey-500)', marginTop: 2 }}>
-            {row.admissionNo || '—'} · Grade {row.grade}
+            {row.admissionNo || '—'}
           </div>
         </div>
       ),
@@ -176,6 +180,7 @@ export function TripsRosterPage() {
             ))}
           </div>
           <Input
+            aria-label="Search pupils"
             placeholder="Search name, admission, guardian…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -192,7 +197,7 @@ export function TripsRosterPage() {
         defaultSort={{ key: 'name', dir: 'asc' }}
         empty={
           <EmptyState
-            title="No pupils match"
+            title={pupils.length ? 'No pupils match' : 'No pupils yet'}
             description={
               pupils.length
                 ? 'Adjust the filter or search above.'

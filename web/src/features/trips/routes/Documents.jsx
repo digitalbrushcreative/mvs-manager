@@ -66,10 +66,10 @@ export function TripsDocumentsPage() {
     };
   });
 
-  async function cycleStatus(doc) {
-    const order = ['missing', 'submitted', 'verified'];
-    const idx = order.indexOf(doc.status);
-    const next = order[(idx + 1) % order.length];
+  // Step a document forward: missing → submitted → verified. Other statuses are changed in the form.
+  const NEXT_STATUS = { missing: 'submitted', submitted: 'verified' };
+
+  async function advanceStatus(doc, next) {
     try {
       await update(doc.id, {
         status: next,
@@ -108,19 +108,21 @@ export function TripsDocumentsPage() {
             onClick={(e) => e.stopPropagation()}
             style={{ fontSize: 12, alignSelf: 'center' }}
           >
-            Open
+            Open in Drive
           </a>
         ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={(e) => {
-            e.stopPropagation();
-            cycleStatus(r.original);
-          }}
-        >
-          Advance
-        </Button>
+        {NEXT_STATUS[r.status] ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation();
+              advanceStatus(r.original, NEXT_STATUS[r.status]);
+            }}
+          >
+            Mark {NEXT_STATUS[r.status]}
+          </Button>
+        ) : null}
       </div>
     ) },
   ];
@@ -173,7 +175,13 @@ export function TripsDocumentsPage() {
         rows={rows}
         pageSize={20}
         onRowClick={(row) => setEditingDoc(row.original)}
-        empty={<EmptyState title="No documents match" description="Adjust the filters above." />}
+        empty={
+          documents.length ? (
+            <EmptyState title="No documents match" description="Adjust the filters above." />
+          ) : (
+            <EmptyState title="No documents yet" />
+          )
+        }
       />
 
       <DocumentForm

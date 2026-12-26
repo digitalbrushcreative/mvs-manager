@@ -101,7 +101,12 @@ export function TripsItineraryPage() {
                     <div className={styles.dayDate}>{Fmt.date(day.date)}</div>
                   </div>
                   {!frozen ? (
-                    <Button variant="ghost" size="sm" onClick={() => openCreate(day.index)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openCreate(day.index)}
+                      aria-label={`Add activity to day ${day.index}`}
+                    >
                       + Add
                     </Button>
                   ) : null}
