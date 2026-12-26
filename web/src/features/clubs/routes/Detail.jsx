@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import {
   Avatar,
   Badge,
@@ -18,7 +18,6 @@ import { useClubs } from '../../../lib/hooks/useClubs';
 import { useClubMembers } from '../../../lib/hooks/useClubMembers';
 import { usePupils } from '../../../lib/hooks/usePupils';
 import { useTrips } from '../../../lib/hooks/useTrips';
-import { useActiveTripId } from '../../../lib/hooks/useSettings';
 import { Enums } from '../../../lib/schema';
 import { Fmt } from '../../../lib/format';
 import { MemberPicker } from '../MemberPicker';
@@ -43,7 +42,6 @@ export function ClubDetailPage() {
   const { data: members, update: updateMember, remove: removeMember } = useClubMembers();
   const { data: pupils } = usePupils();
   const { data: trips } = useTrips();
-  const { setActiveTripId } = useActiveTripId();
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
@@ -165,11 +163,6 @@ export function ClubDetailPage() {
     },
   ];
 
-  function openTrip(tripId) {
-    setActiveTripId(tripId);
-    navigate('/admin/trips');
-  }
-
   return (
     <PageContainer>
       <div className={styles.banner} style={{ background: `linear-gradient(135deg, ${club.colour}, ${club.colour}dd)` }}>
@@ -215,7 +208,7 @@ export function ClubDetailPage() {
             {linkedTrips.map((t) => {
               const enrolled = pupils.filter((p) => p.tripId === t.id).length;
               return (
-                <Card key={t.id} padded onClick={() => openTrip(t.id)} className={styles.tripRow}>
+                <Card key={t.id} as={Link} to={`/admin/trips/${t.id}/overview`} padded className={styles.tripRow}>
                   <div className={styles.tripHead}>
                     <Badge variant={STATUS_VARIANT[t.status] || 'neutral'}>{t.status}</Badge>
                     <span className={styles.tripCode}>{t.code}</span>

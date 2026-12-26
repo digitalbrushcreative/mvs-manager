@@ -1,4 +1,4 @@
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { Badge, Button, Card, EmptyState } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
 import { PageHeader } from '../../../components/PageHeader/PageHeader';
@@ -15,7 +15,6 @@ const STATUS_VARIANT = {
 
 export function ClubsListPage() {
   const { openNew } = useOutletContext() || {};
-  const navigate = useNavigate();
   const { data: clubs } = useClubs();
   const { data: members } = useClubMembers();
   const { data: trips } = useTrips();
@@ -44,7 +43,7 @@ export function ClubsListPage() {
             const linked = trips.filter((t) => (t.clubIds || []).includes(c.id));
             const captains = mem.filter((m) => m.role === 'captain').length;
             return (
-              <Card key={c.id} padded={false} className={styles.card} onClick={() => navigate(`/admin/clubs/${c.id}`)}>
+              <Card key={c.id} as={Link} to={`/admin/clubs/${c.id}`} padded={false} className={styles.card}>
                 <div className={styles.banner} style={{ background: c.colour }}>
                   <div className={styles.emoji}>{c.emoji}</div>
                   <Badge variant={STATUS_VARIANT[c.status]}>{c.status}</Badge>

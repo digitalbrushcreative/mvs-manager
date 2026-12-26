@@ -104,7 +104,7 @@ export function StaffDirectoryPage({ creating = false }) {
               key={s.id}
               staff={s}
               tripCount={tripsByStaff.get(s.id) || 0}
-              onClick={() => navigate(`/admin/staff/${s.id}`)}
+              to={`/admin/staff/${s.id}`}
             />
           ))}
         </div>
