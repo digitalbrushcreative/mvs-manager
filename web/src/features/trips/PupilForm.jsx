@@ -222,8 +222,8 @@ export function PupilForm({ open, onClose, pupilId }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete pupil?"
-        message={`Remove ${form.firstName} ${form.lastName} from this trip? All related payments and documents will also be removed. This cannot be undone.`}
-        confirmLabel="Delete"
+        message={`Delete ${form.firstName} ${form.lastName}? Their payments and documents will also be deleted. This cannot be undone.`}
+        confirmLabel="Delete pupil"
         destructive
       />
     </>

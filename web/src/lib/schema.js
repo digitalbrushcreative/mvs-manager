@@ -117,3 +117,7 @@ export const STAFF_ROLE_META = {
   support: { label: 'Support', colour: '#4a7a8a' },
   other: { label: 'Other', colour: '#6b6b6b' },
 };
+
+/** Display names for communication channels: as a label, and inside a sentence. */
+export const COMM_TYPE_LABEL = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp', letter: 'Letter' };
+export const COMM_TYPE_NOUN = { email: 'email', sms: 'SMS', whatsapp: 'WhatsApp', letter: 'letter' };

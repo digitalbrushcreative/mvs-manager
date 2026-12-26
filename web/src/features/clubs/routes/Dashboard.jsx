@@ -45,7 +45,7 @@ export function ClubsDashboardPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Club Manager"
+        title="Clubs"
         subtitle={`${clubs.length} club${clubs.length === 1 ? '' : 's'} · ${members.length} active membership${members.length === 1 ? '' : 's'}`}
       />
 

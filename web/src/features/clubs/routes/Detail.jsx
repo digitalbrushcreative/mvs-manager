@@ -199,7 +199,7 @@ export function ClubDetailPage() {
         <CardHeader title="Linked trips" subtitle={`${linkedTrips.length} trip${linkedTrips.length === 1 ? '' : 's'}`} />
         {!linkedTrips.length ? (
           <p style={{ color: 'var(--grey-500)', fontSize: 13, margin: 0 }}>
-            No trips tagged with this club yet. In Trip Manager, use the Clubs field on the trip form.
+            No trips tagged with this club yet. In Trips, use the Clubs field on the trip form.
           </p>
         ) : (
           <div className={styles.tripGrid}>

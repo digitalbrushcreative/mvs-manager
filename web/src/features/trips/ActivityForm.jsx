@@ -198,8 +198,8 @@ export function ActivityForm({ open, onClose, activityId, defaultDay }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete activity?"
-        message={`Remove "${form.title}" from this trip's itinerary?`}
-        confirmLabel="Delete"
+        message={`Delete "${form.title}" from this trip's itinerary?`}
+        confirmLabel="Delete activity"
         destructive
       />
     </>

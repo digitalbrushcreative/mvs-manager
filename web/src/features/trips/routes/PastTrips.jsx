@@ -28,7 +28,7 @@ export function PastTripsPage() {
     <PageContainer>
       <header className={styles.sectionHead}>
         <div>
-          <h2 className={styles.sectionTitle}>Past Trips</h2>
+          <h2 className={styles.sectionTitle}>Past trips</h2>
           <p className={styles.sectionSub}>
             Closed and reconciled trips. Read-only — open a trip to review its records.
           </p>

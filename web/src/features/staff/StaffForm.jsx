@@ -159,8 +159,8 @@ export function StaffForm({ open, onClose, staffId }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete this staff member?"
-        message={`"${fullName}" will be removed from the directory and unassigned from any trip chaperone slots.`}
-        confirmLabel="Delete"
+        message={`"${fullName}" will be deleted from the directory and unassigned from any trip chaperone slots.`}
+        confirmLabel="Delete staff member"
         destructive
       />
     </>

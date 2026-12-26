@@ -12,7 +12,7 @@ import {
 import { useCommunications } from '../../lib/hooks/useCommunications';
 import { useActiveTripId } from '../../lib/hooks/useSettings';
 import { useAuth } from '../../lib/auth';
-import { Enums } from '../../lib/schema';
+import { COMM_TYPE_LABEL, COMM_TYPE_NOUN, Enums } from '../../lib/schema';
 import { Fmt } from '../../lib/format';
 
 /**
@@ -113,7 +113,7 @@ export function ChaseParentModal({ open, onClose, target }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={send} disabled={sending}>
-            {sending ? 'Sending…' : `Send ${type}`}
+            {sending ? 'Sending…' : `Send ${COMM_TYPE_NOUN[type] || type}`}
           </Button>
         </>
       }
@@ -123,7 +123,7 @@ export function ChaseParentModal({ open, onClose, target }) {
           <Select value={type} onChange={(e) => setType(e.target.value)}>
             {Enums.CommType.map((t) => (
               <option key={t} value={t}>
-                {t.toUpperCase()}
+                {COMM_TYPE_LABEL[t] || t}
               </option>
             ))}
           </Select>

@@ -13,7 +13,7 @@ import { useCommunications } from '../../lib/hooks/useCommunications';
 import { useInterests } from '../../lib/hooks/useInterests';
 import { useActiveTripId } from '../../lib/hooks/useSettings';
 import { useAuth } from '../../lib/auth';
-import { Enums } from '../../lib/schema';
+import { COMM_TYPE_LABEL, COMM_TYPE_NOUN, Enums } from '../../lib/schema';
 
 /**
  * Compose a one-off message to an interested parent (a prospect, not yet
@@ -115,7 +115,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={send} disabled={sending}>
-            {sending ? 'Sending…' : `Send ${type}`}
+            {sending ? 'Sending…' : `Send ${COMM_TYPE_NOUN[type] || type}`}
           </Button>
         </>
       }
@@ -125,7 +125,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
           <Select value={type} onChange={(e) => setType(e.target.value)}>
             {Enums.CommType.map((t) => (
               <option key={t} value={t}>
-                {t.toUpperCase()}
+                {COMM_TYPE_LABEL[t] || t}
               </option>
             ))}
           </Select>

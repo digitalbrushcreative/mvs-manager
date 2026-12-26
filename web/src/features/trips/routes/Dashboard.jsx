@@ -90,7 +90,7 @@ export function TripsDashboardPage() {
         <div>
           <h2 className={styles.sectionTitle}>Portfolio overview</h2>
           <p className={styles.sectionSub}>
-            Aggregate stats and seat utilisation. Open Active Trips or Past Trips to drill into a specific trip.
+            Aggregate stats and seat utilisation. Open Active trips or Past trips to drill into a specific trip.
           </p>
         </div>
       </header>
@@ -125,7 +125,7 @@ export function TripsDashboardPage() {
       <Card padded={false} style={{ marginTop: 14 }}>
         <div style={{ padding: '16px 20px 0' }}>
           <CardHeader
-            title="Active Trips"
+            title="Active trips"
             subtitle="Trips that are upcoming, in-progress, or still have outstanding cash."
           />
         </div>

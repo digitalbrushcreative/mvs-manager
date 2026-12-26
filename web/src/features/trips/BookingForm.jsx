@@ -250,8 +250,8 @@ export function BookingForm({ open, onClose, bookingId }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete booking?"
-        message={`Remove "${form.title}" from this trip?`}
-        confirmLabel="Delete"
+        message={`Delete "${form.title}" from this trip?`}
+        confirmLabel="Delete booking"
         destructive
       />
     </>

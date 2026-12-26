@@ -201,7 +201,7 @@ export function TripForm({ open, onClose, tripId }) {
             <FormField label="Linked clubs" hint="Tag this trip with one or more school clubs" fullWidth>
               <div className={styles.chipPicker}>
                 {!clubs.length ? (
-                  <span className={styles.empty}>No clubs defined yet — create some in Club Manager.</span>
+                  <span className={styles.empty}>No clubs defined yet — create some in Clubs.</span>
                 ) : (
                   clubs.map((c) => {
                     const active = (form.clubIds || []).includes(c.id);
@@ -281,7 +281,7 @@ export function TripForm({ open, onClose, tripId }) {
             >
               <div className={styles.chipPicker}>
                 {!activeStaff.length ? (
-                  <span className={styles.empty}>No staff defined yet — add some in the Staff Directory.</span>
+                  <span className={styles.empty}>No staff defined yet — add some in the staff directory.</span>
                 ) : (
                   activeStaff
                     .slice()

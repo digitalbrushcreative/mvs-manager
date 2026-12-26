@@ -289,8 +289,8 @@ export function DocumentForm({ open, onClose, doc }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete document record?"
-        message="This document record will be removed."
-        confirmLabel="Delete"
+        message="This document record will be deleted."
+        confirmLabel="Delete document"
         destructive
       />
     </>

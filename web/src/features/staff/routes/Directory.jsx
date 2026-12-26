@@ -57,7 +57,7 @@ export function StaffDirectoryPage({ creating = false }) {
   return (
     <PageContainer>
       <PageHeader
-        title="Staff Directory"
+        title="Staff directory"
         subtitle={`${staff.length} member${staff.length === 1 ? '' : 's'} · used to fill chaperone seats on trips and lead clubs`}
         actions={
           <label className={styles.toggle}>

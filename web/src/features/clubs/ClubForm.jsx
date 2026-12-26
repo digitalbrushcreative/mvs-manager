@@ -163,8 +163,8 @@ export function ClubForm({ open, onClose, clubId }) {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete this club?"
-        message={`"${form.name}" will be removed, along with all its memberships. Linked trips will remain but will lose this tag.`}
-        confirmLabel="Delete"
+        message={`"${form.name}" will be deleted, along with all its memberships. Linked trips will stay but lose this tag.`}
+        confirmLabel="Delete club"
         destructive
       />
     </>

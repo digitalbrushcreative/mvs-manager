@@ -24,15 +24,15 @@ const PLUS_ICON = (
 export function TripScopeNav({ onNewTrip, counts = {} }) {
   const tabs = [
     { to: '/admin/trips', label: 'Overview', end: true },
-    { to: '/admin/trips/active', label: 'Active Trips', count: counts.active },
-    { to: '/admin/trips/past', label: 'Past Trips', count: counts.past },
+    { to: '/admin/trips/active', label: 'Active trips', count: counts.active },
+    { to: '/admin/trips/past', label: 'Past trips', count: counts.past },
   ];
 
   return (
     <nav className={styles.subnav}>
       <div className={styles.title}>
         <span className={styles.icon}>{TRIPS_ICON}</span>
-        <span>Field Trips</span>
+        <span>Trips</span>
       </div>
 
       <div className={styles.tabs}>

@@ -36,7 +36,7 @@ export function ClubsTripsPage() {
         {!withClubs.length ? (
           <EmptyState
             title="No trips linked yet"
-            description="In Trip Manager, use the Clubs field on the trip form to tag a trip with one or more clubs."
+            description="In Trips, use the Clubs field on the trip form to tag a trip with one or more clubs."
           />
         ) : (
           <div className={styles.grid}>

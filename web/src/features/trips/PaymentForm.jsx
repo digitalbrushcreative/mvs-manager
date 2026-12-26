@@ -194,8 +194,8 @@ export function PaymentForm({ open, onClose, paymentId, defaultPupilId = null })
         onCancel={() => setConfirmDelete(false)}
         onConfirm={performDelete}
         title="Delete payment?"
-        message="This payment record will be removed. The pupil's balance will be recalculated."
-        confirmLabel="Delete"
+        message="This payment record will be deleted. The pupil's balance will be recalculated."
+        confirmLabel="Delete payment"
         destructive
       />
     </>

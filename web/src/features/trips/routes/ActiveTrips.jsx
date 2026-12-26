@@ -37,7 +37,7 @@ export function ActiveTripsPage() {
     <PageContainer>
       <header className={styles.sectionHead}>
         <div>
-          <h2 className={styles.sectionTitle}>Active Trips</h2>
+          <h2 className={styles.sectionTitle}>Active trips</h2>
           <p className={styles.sectionSub}>
             Trips that are upcoming, in-progress, or closed with outstanding cash to collect.
           </p>

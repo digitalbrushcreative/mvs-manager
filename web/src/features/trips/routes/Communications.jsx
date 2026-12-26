@@ -20,7 +20,7 @@ import { usePupils } from '../../../lib/hooks/usePupils';
 import { useInterests } from '../../../lib/hooks/useInterests';
 import { useActiveTripId } from '../../../lib/hooks/useSettings';
 import { useAuth } from '../../../lib/auth';
-import { Enums } from '../../../lib/schema';
+import { COMM_TYPE_LABEL, COMM_TYPE_NOUN, Enums } from '../../../lib/schema';
 import { Fmt } from '../../../lib/format';
 import styles from './Communications.module.css';
 
@@ -136,7 +136,7 @@ export function TripsCommunicationsPage() {
               <Select value={type} onChange={(e) => setType(e.target.value)}>
                 {Enums.CommType.map((t) => (
                   <option key={t} value={t}>
-                    {t.toUpperCase()}
+                    {COMM_TYPE_LABEL[t] || t}
                   </option>
                 ))}
               </Select>
@@ -198,7 +198,7 @@ export function TripsCommunicationsPage() {
 
           <div className={styles.actions}>
             <Button variant="primary" onClick={send} disabled={sending || !recipients.length}>
-              {sending ? 'Sending…' : `Send ${type}`}
+              {sending ? 'Sending…' : `Send ${COMM_TYPE_NOUN[type] || type}`}
             </Button>
           </div>
         </Card>
