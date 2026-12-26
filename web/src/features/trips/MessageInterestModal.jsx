@@ -13,12 +13,14 @@ import { useCommunications } from '../../lib/hooks/useCommunications';
 import { useInterests } from '../../lib/hooks/useInterests';
 import { useActiveTripId } from '../../lib/hooks/useSettings';
 import { useAuth } from '../../lib/auth';
-import { COMM_TYPE_LABEL, COMM_TYPE_NOUN, Enums } from '../../lib/schema';
+import { COMM_TYPE_LABEL, Enums } from '../../lib/schema';
+import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '../../lib/compose';
 
 /**
  * Compose a one-off message to an interested parent (a prospect, not yet
- * enrolled). On send, logs a Communication record and bumps the interest
- * status from `new` → `contacted` so the workflow advances naturally.
+ * enrolled). Records the message in the history, moves the interest from
+ * `new` to `contacted`, and opens the staff member's own email, SMS or
+ * WhatsApp app with the message filled in. The app itself sends nothing.
  */
 export function MessageInterestModal({ open, onClose, interest }) {
   const toast = useToast();
@@ -43,8 +45,16 @@ export function MessageInterestModal({ open, onClose, interest }) {
   if (!interest) return null;
 
   const channelOk =
+    type === 'letter' ||
     (type === 'email' && interest.parentEmail) ||
     (type !== 'email' && interest.parentPhone);
+
+  const link = composeLink(type, {
+    emails: [interest.parentEmail],
+    phones: [interest.parentPhone],
+    subject: subject.trim(),
+    body: body.trim(),
+  });
 
   async function send() {
     if (!body.trim()) {
@@ -63,6 +73,8 @@ export function MessageInterestModal({ open, onClose, interest }) {
       );
       return;
     }
+    // Open the app first, inside the click, so the browser doesn't block it.
+    openComposeLink(link);
     setSending(true);
     try {
       await create({
@@ -89,13 +101,13 @@ export function MessageInterestModal({ open, onClose, interest }) {
         try {
           await updateInterest(interest.id, { status: 'contacted' });
         } catch {
-          /* non-fatal — message logged regardless */
+          /* non-fatal: the message is recorded either way */
         }
       }
-      toast.success(`Message sent to ${interest.parentName}`);
+      toast.success(composeDoneMessage(type, link));
       onClose();
     } catch (err) {
-      toast.error(err.message || 'Send failed');
+      toast.error(`Couldn’t save to history: ${err.message || 'unknown error'}`);
     } finally {
       setSending(false);
     }
@@ -115,7 +127,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={send} disabled={sending}>
-            {sending ? 'Sending…' : `Send ${COMM_TYPE_NOUN[type] || type}`}
+            {sending ? 'Saving…' : composeLabel(type, link)}
           </Button>
         </>
       }
@@ -133,7 +145,9 @@ export function MessageInterestModal({ open, onClose, interest }) {
         <FormField label="To">
           <Input
             value={
-              type === 'email'
+              type === 'letter'
+                ? interest.parentName || ''
+                : type === 'email'
                 ? interest.parentEmail || '(no email on file)'
                 : interest.parentPhone || '(no phone on file)'
             }

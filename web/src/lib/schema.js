@@ -120,4 +120,3 @@ export const STAFF_ROLE_META = {
 
 /** Display names for communication channels: as a label, and inside a sentence. */
 export const COMM_TYPE_LABEL = { email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp', letter: 'Letter' };
-export const COMM_TYPE_NOUN = { email: 'email', sms: 'SMS', whatsapp: 'WhatsApp', letter: 'letter' };

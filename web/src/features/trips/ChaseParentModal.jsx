@@ -12,12 +12,14 @@ import {
 import { useCommunications } from '../../lib/hooks/useCommunications';
 import { useActiveTripId } from '../../lib/hooks/useSettings';
 import { useAuth } from '../../lib/auth';
-import { COMM_TYPE_LABEL, COMM_TYPE_NOUN, Enums } from '../../lib/schema';
+import { COMM_TYPE_LABEL, Enums } from '../../lib/schema';
 import { Fmt } from '../../lib/format';
+import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '../../lib/compose';
 
 /**
- * Quick-chase composer for an enrolled pupil's guardian. Pre-fills a balance
- * reminder so staff can chase outstanding payments in one click.
+ * Payment reminder for an enrolled pupil's guardian. Pre-fills a balance
+ * reminder, records it in the history and opens the staff member's own email,
+ * SMS or WhatsApp app with it filled in. The app itself sends nothing.
  */
 export function ChaseParentModal({ open, onClose, target }) {
   const toast = useToast();
@@ -47,8 +49,16 @@ export function ChaseParentModal({ open, onClose, target }) {
   if (!target) return null;
 
   const channelOk =
+    type === 'letter' ||
     (type === 'email' && target.guardianEmail) ||
     (type !== 'email' && target.guardianPhone);
+
+  const link = composeLink(type, {
+    emails: [target.guardianEmail],
+    phones: [target.guardianPhone],
+    subject: subject.trim(),
+    body: body.trim(),
+  });
 
   async function send() {
     if (!body.trim()) {
@@ -67,6 +77,8 @@ export function ChaseParentModal({ open, onClose, target }) {
       );
       return;
     }
+    // Open the app first, inside the click, so the browser doesn't block it.
+    openComposeLink(link);
     setSending(true);
     try {
       await create({
@@ -90,10 +102,10 @@ export function ChaseParentModal({ open, onClose, target }) {
         sentAt: new Date().toISOString(),
         sentBy: user?.name || user?.email || 'staff',
       });
-      toast.success(`Reminder sent to ${target.guardianName || target.pupilName}`);
+      toast.success(composeDoneMessage(type, link));
       onClose();
     } catch (err) {
-      toast.error(err.message || 'Send failed');
+      toast.error(`Couldn’t save to history: ${err.message || 'unknown error'}`);
     } finally {
       setSending(false);
     }
@@ -113,7 +125,7 @@ export function ChaseParentModal({ open, onClose, target }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={send} disabled={sending}>
-            {sending ? 'Sending…' : `Send ${COMM_TYPE_NOUN[type] || type}`}
+            {sending ? 'Saving…' : composeLabel(type, link)}
           </Button>
         </>
       }
@@ -131,7 +143,9 @@ export function ChaseParentModal({ open, onClose, target }) {
         <FormField label="To">
           <Input
             value={
-              type === 'email'
+              type === 'letter'
+                ? target.guardianName || ''
+                : type === 'email'
                 ? target.guardianEmail || '(no email on file)'
                 : target.guardianPhone || '(no phone on file)'
             }

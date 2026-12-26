@@ -20,7 +20,8 @@ import { usePupils } from '../../../lib/hooks/usePupils';
 import { useInterests } from '../../../lib/hooks/useInterests';
 import { useActiveTripId } from '../../../lib/hooks/useSettings';
 import { useAuth } from '../../../lib/auth';
-import { COMM_TYPE_LABEL, COMM_TYPE_NOUN, Enums } from '../../../lib/schema';
+import { COMM_TYPE_LABEL, Enums } from '../../../lib/schema';
+import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '../../../lib/compose';
 import { Fmt } from '../../../lib/format';
 import styles from './Communications.module.css';
 
@@ -70,6 +71,19 @@ export function TripsCommunicationsPage() {
     return pupils.filter(filter?.match || (() => true));
   }, [pupils, interests, audience]);
 
+  const isInterestAudience = audienceIsInterest(audience);
+  const link = composeLink(type, {
+    emails: recipients.map((r) => (isInterestAudience ? r.parentEmail : r.guardianEmail)),
+    phones: recipients.map((r) => (isInterestAudience ? r.parentPhone : r.guardianPhone)),
+    subject: subject.trim(),
+    body: body.trim(),
+  });
+  const contactKey = type === 'email' ? 'Email' : 'Phone';
+  const missingContact =
+    type === 'letter'
+      ? 0
+      : recipients.filter((r) => !(isInterestAudience ? r[`parent${contactKey}`] : r[`guardian${contactKey}`])).length;
+
   async function send() {
     if (!body.trim()) {
       toast.error('Message body is required');
@@ -83,6 +97,8 @@ export function TripsCommunicationsPage() {
       toast.error('No recipients match this audience');
       return;
     }
+    // Open the app first, inside the click, so the browser doesn't block it.
+    openComposeLink(link);
     setSending(true);
     try {
       const isInterest = audienceIsInterest(audience);
@@ -106,11 +122,11 @@ export function TripsCommunicationsPage() {
         sentAt: new Date().toISOString(),
         sentBy: user?.name || user?.email || 'staff',
       });
-      toast.success(`Sent to ${recipients.length} recipient${recipients.length === 1 ? '' : 's'}`);
+      toast.success(composeDoneMessage(type, link));
       setSubject('');
       setBody('');
     } catch (err) {
-      toast.error(err.message || 'Send failed');
+      toast.error(`Couldn’t save to history: ${err.message || 'unknown error'}`);
     } finally {
       setSending(false);
     }
@@ -124,7 +140,7 @@ export function TripsCommunicationsPage() {
     <PageContainer>
       <PageHeader
         title="Messages"
-        subtitle={`Compose to selected audiences · ${communications.length} message${communications.length === 1 ? '' : 's'} sent`}
+        subtitle="Messages are recorded here and sent from your own email, SMS or WhatsApp app."
       />
 
       <div className={styles.split}>
@@ -177,7 +193,7 @@ export function TripsCommunicationsPage() {
           </FormGrid>
 
           <div className={styles.preview}>
-            <strong>Will reach:</strong> {recipients.length}{' '}
+            <strong>Recipients:</strong> {recipients.length}{' '}
             {recipients.length === 1 ? 'parent' : 'parents'}
             {recipients.length ? (
               <>
@@ -194,11 +210,24 @@ export function TripsCommunicationsPage() {
                 {recipients.length > 3 ? `, +${recipients.length - 3} more` : ''}
               </>
             ) : null}
+            {missingContact ? (
+              <>
+                <br />
+                {missingContact} {missingContact === 1 ? 'has' : 'have'} no{' '}
+                {type === 'email' ? 'email address' : 'phone number'} on file and won’t get it.
+              </>
+            ) : null}
+            {type === 'whatsapp' && recipients.length > 1 ? (
+              <>
+                <br />
+                WhatsApp can only be opened for one person at a time. Record it here, then send it from WhatsApp.
+              </>
+            ) : null}
           </div>
 
           <div className={styles.actions}>
             <Button variant="primary" onClick={send} disabled={sending || !recipients.length}>
-              {sending ? 'Sending…' : `Send ${COMM_TYPE_NOUN[type] || type}`}
+              {sending ? 'Saving…' : composeLabel(type, link)}
             </Button>
           </div>
         </Card>
@@ -240,13 +269,13 @@ export function TripsCommunicationsPage() {
       <Card padded style={{ marginTop: 18 }}>
         <CardHeader title="History" subtitle={`${communications.length} message${communications.length === 1 ? '' : 's'}`} />
         {!sortedHistory.length ? (
-          <EmptyState title="No messages yet" description="Send your first message to start logging communications." />
+          <EmptyState title="No messages yet" description="Messages you record appear here." />
         ) : (
           <ul className={styles.history}>
             {sortedHistory.map((m) => (
               <li key={m.id} className={styles.historyItem}>
                 <div className={styles.historyHead}>
-                  <Badge variant={TYPE_VARIANT[m.type]}>{m.type}</Badge>
+                  <Badge variant={TYPE_VARIANT[m.type]}>{COMM_TYPE_LABEL[m.type] || m.type}</Badge>
                   <span className={styles.historySubject}>{m.subject || '(no subject)'}</span>
                   <span className={styles.historyMeta}>
                     {Fmt.date(m.sentAt)} · {m.recipientCount || (m.recipientIds || []).length} recipient
