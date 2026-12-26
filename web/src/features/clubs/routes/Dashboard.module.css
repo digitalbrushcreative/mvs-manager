@@ -91,3 +91,9 @@
 .miniCounts strong {
   color: var(--navy-darker);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .miniCard:hover {
+    transform: none;
+  }
+}

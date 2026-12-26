@@ -99,12 +99,20 @@
 }
 
 .tripRow {
+  display: block;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color var(--t-fast), transform var(--t-fast);
 }
 .tripRow:hover {
   border-color: var(--navy-soft);
   transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tripRow:hover {
+    transform: none;
+  }
 }
 
 .tripHead {
