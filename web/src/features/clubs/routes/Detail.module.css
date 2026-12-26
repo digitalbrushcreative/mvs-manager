@@ -125,8 +125,6 @@
   font-size: 11px;
   color: var(--grey-500);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .tripName {

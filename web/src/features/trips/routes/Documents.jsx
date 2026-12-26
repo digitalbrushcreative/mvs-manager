@@ -92,7 +92,7 @@ export function TripsDocumentsPage() {
     { key: 'type', header: 'Document', render: (r) => (
       <div>
         <div>{r.type}</div>
-        {r.typeAbbr ? <div style={{ fontSize: 10, color: 'var(--grey-500)', textTransform: 'uppercase' }}>{r.typeAbbr}</div> : null}
+        {r.typeAbbr ? <div style={{ fontSize: 10, color: 'var(--grey-500)' }}>{r.typeAbbr}</div> : null}
       </div>
     ) },
     { key: 'status', header: 'Status', width: 110, render: (r) => <Badge variant={STATUS_VARIANT[r.status]}>{r.status}</Badge> },

@@ -166,7 +166,7 @@ export function ClubDetailPage() {
 
   return (
     <PageContainer>
-      <div className={styles.banner} style={{ background: `linear-gradient(135deg, ${club.colour}, ${club.colour}dd)` }}>
+      <div className={styles.banner} style={{ background: club.colour }}>
         <button type="button" className={styles.back} onClick={() => navigate('/admin/clubs/list')}>
           ← All clubs
         </button>

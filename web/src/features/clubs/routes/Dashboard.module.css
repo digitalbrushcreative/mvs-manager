@@ -69,8 +69,6 @@
 .miniMeta {
   font-size: 11px;
   color: var(--grey-500);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-top: 2px;
 }
 
