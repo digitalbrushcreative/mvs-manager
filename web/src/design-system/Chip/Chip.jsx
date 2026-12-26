@@ -12,6 +12,7 @@ export function Chip({ active = false, accent, onClick, count, children, classNa
       type="button"
       className={clsx(styles.chip, active && styles.active, className)}
       style={style}
+      aria-pressed={active}
       onClick={onClick}
       {...rest}
     >

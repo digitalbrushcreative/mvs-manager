@@ -21,16 +21,17 @@
   --grey-100: #e5e8ef;
   --grey-200: #d1d6e0;
   --grey-300: #b0b7c4;
-  --grey-400: #8891a3;
+  --grey-400: #687082;
   --grey-500: #5f6879;
   --grey-700: #394050;
   --grey-900: #1a1f2b;
 
   /* Semantic */
-  --success: #2d7d46;
+  --success: #256b3c;
   --success-soft: #e3f0e6;
   --warning: #c17817;
   --warning-soft: #fbefd8;
+  --warning-text: #9a5a0f;
   --danger: var(--crimson);
   --danger-soft: var(--crimson-soft);
   --info: #2c5a8a;

@@ -7,20 +7,24 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useCommunications } from '../../lib/hooks/useCommunications';
 import { useActiveTripId } from '../../lib/hooks/useSettings';
 import { useAuth } from '../../lib/auth';
-import { Enums } from '../../lib/schema';
+import { COMM_TYPE_LABEL, Enums } from '../../lib/schema';
 import { Fmt } from '../../lib/format';
+import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '../../lib/compose';
 
 /**
- * Quick-chase composer for an enrolled pupil's guardian. Pre-fills a balance
- * reminder so staff can chase outstanding payments in one click.
+ * Payment reminder for an enrolled pupil's guardian. Pre-fills a balance
+ * reminder, records it in the history and opens the staff member's own email,
+ * SMS or WhatsApp app with it filled in. The app itself sends nothing.
  */
 export function ChaseParentModal({ open, onClose, target }) {
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { create } = useCommunications(activeTripId);
   const { user } = useAuth();
@@ -34,6 +38,7 @@ export function ChaseParentModal({ open, onClose, target }) {
     if (!open || !target) return;
     const hasEmail = Boolean(target.guardianEmail);
     setType(hasEmail ? 'email' : 'sms');
+    fe.reset();
     setSubject(`Outstanding balance — ${target.tripName}`);
     setBody(
       `Hi ${target.guardianName || 'there'},\n\n` +
@@ -47,18 +52,23 @@ export function ChaseParentModal({ open, onClose, target }) {
   if (!target) return null;
 
   const channelOk =
+    type === 'letter' ||
     (type === 'email' && target.guardianEmail) ||
     (type !== 'email' && target.guardianPhone);
 
+  const link = composeLink(type, {
+    emails: [target.guardianEmail],
+    phones: [target.guardianPhone],
+    subject: subject.trim(),
+    body: body.trim(),
+  });
+
   async function send() {
-    if (!body.trim()) {
-      toast.error('Message body is required');
-      return;
-    }
-    if (type === 'email' && !subject.trim()) {
-      toast.error('Subject is required for emails');
-      return;
-    }
+    const ok = fe.check({
+      subject: type === 'email' && !subject.trim() && 'Enter a subject for the email.',
+      body: !body.trim() && 'Write the message.',
+    });
+    if (!ok) return;
     if (!channelOk) {
       toast.error(
         type === 'email'
@@ -67,6 +77,8 @@ export function ChaseParentModal({ open, onClose, target }) {
       );
       return;
     }
+    // Open the app first, inside the click, so the browser doesn't block it.
+    openComposeLink(link);
     setSending(true);
     try {
       await create({
@@ -90,10 +102,10 @@ export function ChaseParentModal({ open, onClose, target }) {
         sentAt: new Date().toISOString(),
         sentBy: user?.name || user?.email || 'staff',
       });
-      toast.success(`Reminder sent to ${target.guardianName || target.pupilName}`);
+      toast.success(composeDoneMessage(type, link));
       onClose();
     } catch (err) {
-      toast.error(err.message || 'Send failed');
+      toast.error(`Couldn’t save to history: ${err.message || 'unknown error'}`);
     } finally {
       setSending(false);
     }
@@ -103,7 +115,7 @@ export function ChaseParentModal({ open, onClose, target }) {
     <Modal
       open={open}
       onClose={onClose}
-      title={`Chase ${target.guardianName || target.pupilName}`}
+      title={`Payment reminder to ${target.guardianName || target.pupilName}`}
       subtitle={`${target.pupilName} · balance ${Fmt.moneyPlain(target.balance, target.currency)}`}
       size="md"
       footer={
@@ -113,7 +125,7 @@ export function ChaseParentModal({ open, onClose, target }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={send} disabled={sending}>
-            {sending ? 'Sending…' : `Send ${type}`}
+            {sending ? 'Saving…' : composeLabel(type, link)}
           </Button>
         </>
       }
@@ -123,7 +135,7 @@ export function ChaseParentModal({ open, onClose, target }) {
           <Select value={type} onChange={(e) => setType(e.target.value)}>
             {Enums.CommType.map((t) => (
               <option key={t} value={t}>
-                {t.toUpperCase()}
+                {COMM_TYPE_LABEL[t] || t}
               </option>
             ))}
           </Select>
@@ -131,7 +143,9 @@ export function ChaseParentModal({ open, onClose, target }) {
         <FormField label="To">
           <Input
             value={
-              type === 'email'
+              type === 'letter'
+                ? target.guardianName || ''
+                : type === 'email'
                 ? target.guardianEmail || '(no email on file)'
                 : target.guardianPhone || '(no phone on file)'
             }
@@ -139,12 +153,18 @@ export function ChaseParentModal({ open, onClose, target }) {
           />
         </FormField>
         {type === 'email' ? (
-          <FormField label="Subject" required fullWidth>
-            <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <FormField label="Subject" required fullWidth error={fe.errors.subject}>
+            <Input value={subject} onChange={(e) => {
+                    fe.clear('subject');
+                    setSubject(e.target.value);
+                  }} />
           </FormField>
         ) : null}
-        <FormField label="Message" required fullWidth>
-          <Textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
+        <FormField label="Message" required fullWidth error={fe.errors.body}>
+          <Textarea rows={8} value={body} onChange={(e) => {
+                  fe.clear('body');
+                  setBody(e.target.value);
+                }} />
         </FormField>
       </FormGrid>
     </Modal>

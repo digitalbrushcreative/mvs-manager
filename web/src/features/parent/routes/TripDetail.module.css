@@ -28,7 +28,7 @@
 }
 
 .hero {
-  background: linear-gradient(135deg, var(--navy-darker) 0%, var(--navy-deep) 60%, var(--navy) 100%) !important;
+  background: var(--navy-deep) !important;
   color: var(--white) !important;
   border-color: transparent !important;
 }
@@ -45,8 +45,6 @@
   font-size: 11px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .heroTitle {
@@ -103,8 +101,6 @@
 
 .heroMeta dt {
   font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: rgba(255, 255, 255, 0.6);
   font-weight: 600;
 }
@@ -219,12 +215,25 @@
   margin-top: 2px;
 }
 
+.formTitle {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--navy-darker);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.formIntro {
+  color: var(--grey-500);
+  font-size: 13px;
+  margin: 4px 0 20px;
+}
+
 .sectionTitle {
   font-family: var(--display);
   font-size: 13px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--navy-deep);
   margin: 0 0 12px;
 }

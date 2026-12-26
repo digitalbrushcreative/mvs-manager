@@ -57,7 +57,7 @@ export function Donut({ segments, size = 180, thickness = 28, centerLabel, cente
                 x={cx}
                 y={cy + 16}
                 textAnchor="middle"
-                style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', fill: 'var(--grey-500)' }}
+                style={{ fontSize: 10, fill: 'var(--grey-500)' }}
               >
                 {centerLabel}
               </text>

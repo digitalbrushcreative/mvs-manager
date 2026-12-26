@@ -21,7 +21,7 @@ export function Placeholder({ title, description, banner }) {
       <EmptyState
         icon={CONSTRUCTION_ICON}
         title="Coming soon"
-        description="This page is still being ported from the legacy app. Routing and navigation are wired up — the UI for this view is next on the list."
+        description="This page isn't available yet."
       />
     </PageContainer>
   );

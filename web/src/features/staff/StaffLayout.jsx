@@ -23,7 +23,7 @@ export function StaffLayout() {
   return (
     <>
       <SubNav
-        title="Staff Directory"
+        title="Staff directory"
         icon={STAFF_ICON}
         items={[{ to: '/admin/staff', label: 'All staff', count: staff.length, end: true }]}
         action={{

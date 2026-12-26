@@ -51,3 +51,11 @@ h4 {
   color: var(--navy-darker);
   margin: 0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

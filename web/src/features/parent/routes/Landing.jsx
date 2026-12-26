@@ -18,7 +18,7 @@ const STATUS_VARIANT = {
 export function ParentLandingPage() {
   const { data: trips } = useTrips();
   const upcoming = trips
-    .filter((t) => t.status === 'open' || t.status === 'draft' || t.status === 'in-progress')
+    .filter((t) => t.status === 'open' || t.status === 'in-progress')
     .sort((a, b) => new Date(a.startDate || 0) - new Date(b.startDate || 0));
 
   return (

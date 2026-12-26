@@ -57,6 +57,37 @@ export function TripsItineraryPage() {
     return map;
   }, [activities]);
 
+  // Activities whose day falls outside the trip dates, so none go missing.
+  const offDay = activities
+    .filter((a) => !(a.day >= 1 && a.day <= days.length))
+    .sort((x, y) => (x.day || 0) - (y.day || 0) || (x.startTime || '').localeCompare(y.startTime || ''));
+
+  function renderItem(a) {
+    const Wrapper = frozen ? 'div' : 'button';
+    const wrapperProps = frozen
+      ? { className: styles.item }
+      : { type: 'button', className: `${styles.item} ${styles.itemButton}`, onClick: () => openEdit(a.id) };
+    return (
+      <li key={a.id}>
+        <Wrapper {...wrapperProps}>
+          <div className={styles.itemTime}>{a.startTime || '—'}</div>
+          <div className={styles.itemBody}>
+            <div className={styles.itemTitle}>{a.title}</div>
+            {a.description ? <div className={styles.itemDesc}>{a.description}</div> : null}
+            <div className={styles.itemMeta}>
+              <span>{Fmt.capitalize(a.type)}</span>
+              {a.duration ? <span>· {a.duration}</span> : null}
+              {a.supplier ? <span>· {a.supplier}</span> : null}
+              {a.perPupilCost > 0 ? (
+                <span>· {Fmt.moneyPlain(a.perPupilCost, a.currency)} / pupil</span>
+              ) : null}
+            </div>
+          </div>
+        </Wrapper>
+      </li>
+    );
+  }
+
   return (
     <PageContainer>
       <PageHeader
@@ -101,7 +132,12 @@ export function TripsItineraryPage() {
                     <div className={styles.dayDate}>{Fmt.date(day.date)}</div>
                   </div>
                   {!frozen ? (
-                    <Button variant="ghost" size="sm" onClick={() => openCreate(day.index)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openCreate(day.index)}
+                      aria-label={`Add activity to day ${day.index}`}
+                    >
                       + Add
                     </Button>
                   ) : null}
@@ -110,31 +146,7 @@ export function TripsItineraryPage() {
                   <p className={styles.empty}>No activities scheduled for this day.</p>
                 ) : (
                   <ul className={styles.items}>
-                    {items.map((a) => {
-                      const Wrapper = frozen ? 'div' : 'button';
-                      const wrapperProps = frozen
-                        ? { className: styles.item }
-                        : { type: 'button', className: `${styles.item} ${styles.itemButton}`, onClick: () => openEdit(a.id) };
-                      return (
-                        <li key={a.id}>
-                          <Wrapper {...wrapperProps}>
-                            <div className={styles.itemTime}>{a.startTime || '—'}</div>
-                            <div className={styles.itemBody}>
-                              <div className={styles.itemTitle}>{a.title}</div>
-                              {a.description ? <div className={styles.itemDesc}>{a.description}</div> : null}
-                              <div className={styles.itemMeta}>
-                                <span>{Fmt.capitalize(a.type)}</span>
-                                {a.duration ? <span>· {a.duration}</span> : null}
-                                {a.supplier ? <span>· {a.supplier}</span> : null}
-                                {a.perPupilCost > 0 ? (
-                                  <span>· {Fmt.moneyPlain(a.perPupilCost, a.currency)} / pupil</span>
-                                ) : null}
-                              </div>
-                            </div>
-                          </Wrapper>
-                        </li>
-                      );
-                    })}
+                    {items.map(renderItem)}
                   </ul>
                 )}
               </Card>
@@ -142,6 +154,18 @@ export function TripsItineraryPage() {
           })}
         </div>
       )}
+
+      {trip && offDay.length ? (
+        <Card padded className={styles.day} style={{ marginTop: 14 }}>
+          <div className={styles.dayHeader}>
+            <div>
+              <div className={styles.dayNum}>Not on a trip day</div>
+              <div className={styles.dayDate}>Their day is outside the trip dates. Open one to move it.</div>
+            </div>
+          </div>
+          <ul className={styles.items}>{offDay.map(renderItem)}</ul>
+        </Card>
+      ) : null}
 
       <ActivityForm
         open={formOpen}

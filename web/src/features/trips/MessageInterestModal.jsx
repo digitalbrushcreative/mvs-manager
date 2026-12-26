@@ -7,21 +7,25 @@ import {
   Modal,
   Select,
   Textarea,
+  useFieldErrors,
   useToast,
 } from '../../design-system';
 import { useCommunications } from '../../lib/hooks/useCommunications';
 import { useInterests } from '../../lib/hooks/useInterests';
 import { useActiveTripId } from '../../lib/hooks/useSettings';
 import { useAuth } from '../../lib/auth';
-import { Enums } from '../../lib/schema';
+import { COMM_TYPE_LABEL, Enums } from '../../lib/schema';
+import { composeDoneMessage, composeLabel, composeLink, openComposeLink } from '../../lib/compose';
 
 /**
  * Compose a one-off message to an interested parent (a prospect, not yet
- * enrolled). On send, logs a Communication record and bumps the interest
- * status from `new` → `contacted` so the workflow advances naturally.
+ * enrolled). Records the message in the history, moves the interest from
+ * `new` to `contacted`, and opens the staff member's own email, SMS or
+ * WhatsApp app with the message filled in. The app itself sends nothing.
  */
 export function MessageInterestModal({ open, onClose, interest }) {
   const toast = useToast();
+  const fe = useFieldErrors();
   const { activeTripId } = useActiveTripId();
   const { create } = useCommunications(activeTripId);
   const { update: updateInterest } = useInterests(activeTripId);
@@ -36,6 +40,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
     if (!open || !interest) return;
     const hasEmail = Boolean(interest.parentEmail);
     setType(hasEmail ? 'email' : 'sms');
+    fe.reset();
     setSubject('');
     setBody('');
   }, [open, interest]);
@@ -43,18 +48,23 @@ export function MessageInterestModal({ open, onClose, interest }) {
   if (!interest) return null;
 
   const channelOk =
+    type === 'letter' ||
     (type === 'email' && interest.parentEmail) ||
     (type !== 'email' && interest.parentPhone);
 
+  const link = composeLink(type, {
+    emails: [interest.parentEmail],
+    phones: [interest.parentPhone],
+    subject: subject.trim(),
+    body: body.trim(),
+  });
+
   async function send() {
-    if (!body.trim()) {
-      toast.error('Message body is required');
-      return;
-    }
-    if (type === 'email' && !subject.trim()) {
-      toast.error('Subject is required for emails');
-      return;
-    }
+    const ok = fe.check({
+      subject: type === 'email' && !subject.trim() && 'Enter a subject for the email.',
+      body: !body.trim() && 'Write the message.',
+    });
+    if (!ok) return;
     if (!channelOk) {
       toast.error(
         type === 'email'
@@ -63,6 +73,8 @@ export function MessageInterestModal({ open, onClose, interest }) {
       );
       return;
     }
+    // Open the app first, inside the click, so the browser doesn't block it.
+    openComposeLink(link);
     setSending(true);
     try {
       await create({
@@ -89,13 +101,13 @@ export function MessageInterestModal({ open, onClose, interest }) {
         try {
           await updateInterest(interest.id, { status: 'contacted' });
         } catch {
-          /* non-fatal — message logged regardless */
+          /* non-fatal: the message is recorded either way */
         }
       }
-      toast.success(`Message sent to ${interest.parentName}`);
+      toast.success(composeDoneMessage(type, link));
       onClose();
     } catch (err) {
-      toast.error(err.message || 'Send failed');
+      toast.error(`Couldn’t save to history: ${err.message || 'unknown error'}`);
     } finally {
       setSending(false);
     }
@@ -115,7 +127,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
             Cancel
           </Button>
           <Button variant="primary" onClick={send} disabled={sending}>
-            {sending ? 'Sending…' : `Send ${type}`}
+            {sending ? 'Saving…' : composeLabel(type, link)}
           </Button>
         </>
       }
@@ -125,7 +137,7 @@ export function MessageInterestModal({ open, onClose, interest }) {
           <Select value={type} onChange={(e) => setType(e.target.value)}>
             {Enums.CommType.map((t) => (
               <option key={t} value={t}>
-                {t.toUpperCase()}
+                {COMM_TYPE_LABEL[t] || t}
               </option>
             ))}
           </Select>
@@ -133,7 +145,9 @@ export function MessageInterestModal({ open, onClose, interest }) {
         <FormField label="To">
           <Input
             value={
-              type === 'email'
+              type === 'letter'
+                ? interest.parentName || ''
+                : type === 'email'
                 ? interest.parentEmail || '(no email on file)'
                 : interest.parentPhone || '(no phone on file)'
             }
@@ -141,15 +155,21 @@ export function MessageInterestModal({ open, onClose, interest }) {
           />
         </FormField>
         {type === 'email' ? (
-          <FormField label="Subject" required fullWidth>
-            <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <FormField label="Subject" required fullWidth error={fe.errors.subject}>
+            <Input value={subject} onChange={(e) => {
+                    fe.clear('subject');
+                    setSubject(e.target.value);
+                  }} />
           </FormField>
         ) : null}
-        <FormField label="Message" required fullWidth>
+        <FormField label="Message" required fullWidth error={fe.errors.body}>
           <Textarea
             rows={6}
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => {
+                  fe.clear('body');
+                  setBody(e.target.value);
+                }}
             placeholder={`Hi ${interest.parentName}, thanks for your interest in this trip…`}
           />
         </FormField>
