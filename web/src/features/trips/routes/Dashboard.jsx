@@ -126,7 +126,7 @@ export function TripsDashboardPage() {
         <div style={{ padding: '16px 20px 0' }}>
           <CardHeader
             title="Active Trips"
-            subtitle="Trips that are upcoming, in-progress, or still have outstanding cash. Click a row to open."
+            subtitle="Trips that are upcoming, in-progress, or still have outstanding cash."
           />
         </div>
         <Table

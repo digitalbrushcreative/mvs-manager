@@ -20,32 +20,6 @@
   flex-wrap: wrap;
 }
 
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px 6px 8px;
-  border-radius: var(--r-md);
-  background: var(--grey-50);
-  border: 1px solid var(--grey-100);
-  color: var(--navy-darker);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
-}
-
-.backLink:hover {
-  background: var(--white);
-  border-color: var(--navy);
-  color: var(--navy);
-}
-
-.backLink svg {
-  width: 14px;
-  height: 14px;
-}
-
 .crumbTrail {
   display: inline-flex;
   align-items: center;

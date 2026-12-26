@@ -24,7 +24,7 @@ export function ParentDashboardPage() {
     <PageContainer narrow>
       <PageHeader
         title={`Welcome${user?.name ? `, ${user.name.split(' ')[0]}` : ''}`}
-        subtitle="Your children, their trips, and any outstanding actions."
+        subtitle="Your children and their trips."
       />
 
       {!myChildren.length ? (

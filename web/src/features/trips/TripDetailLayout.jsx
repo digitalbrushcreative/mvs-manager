@@ -6,13 +6,6 @@ import { useTrips } from '../../lib/hooks/useTrips';
 import { TripForm } from './TripForm';
 import styles from './TripDetailLayout.module.css';
 
-const ARROW_LEFT = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M19 12H5" />
-    <path d="M12 19l-7-7 7-7" />
-  </svg>
-);
-
 /**
  * Per-trip shell. Owns the navy TripBanner (which includes the per-trip tab
  * strip) and renders the active per-trip route below it.
@@ -51,10 +44,6 @@ export function TripDetailLayout() {
     <>
       <div className={styles.bannerContainer}>
         <div className={styles.crumbs}>
-          <Link to="/admin/trips" className={styles.backLink}>
-            {ARROW_LEFT}
-            <span>Back to all trips</span>
-          </Link>
           <nav className={styles.crumbTrail} aria-label="Breadcrumb">
             <Link to="/admin/trips" className={styles.crumbLink}>
               Trips
