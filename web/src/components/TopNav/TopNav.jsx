@@ -95,17 +95,19 @@ export function TopNav() {
       </div>
 
       <div className={styles.right}>
+        <div className={styles.userChip}>
+          <Avatar name={user?.name || user?.email || '?'} size="sm" />
+          <span className={styles.userName}>{user?.name || user?.email || 'User'}</span>
+        </div>
         <button
           type="button"
-          className={styles.userChip}
+          className={styles.signOut}
           onClick={async () => {
             await logout();
             navigate('/auth/login');
           }}
-          title="Sign out"
         >
-          <Avatar name={user?.name || user?.email || '?'} size="sm" />
-          <span className={styles.userName}>{user?.name || user?.email || 'User'}</span>
+          Sign out
         </button>
       </div>
     </nav>

@@ -77,12 +77,28 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
-  cursor: pointer;
   color: var(--white);
 }
 
-.userChip:hover {
+.signOut {
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--r-md);
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signOut:hover {
   background: rgba(255, 255, 255, 0.14);
+}
+
+.signOut:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
 }
 
 .userName {

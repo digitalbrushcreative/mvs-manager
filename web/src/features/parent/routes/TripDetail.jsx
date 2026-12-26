@@ -13,7 +13,6 @@ import {
   useToast,
 } from '../../../design-system';
 import { PageContainer } from '../../../components/PageContainer/PageContainer';
-import { PageHeader } from '../../../components/PageHeader/PageHeader';
 import { useTrips } from '../../../lib/hooks/useTrips';
 import { useActivities } from '../../../lib/hooks/useActivities';
 import { useInterests } from '../../../lib/hooks/useInterests';
@@ -211,10 +210,10 @@ export function ParentTripDetailPage() {
           />
         ) : (
           <>
-            <PageHeader
-              title="Express interest"
-              subtitle="Tell the school about your child. This is not a confirmed booking — the trips coordinator will follow up."
-            />
+            <h2 className={styles.formTitle}>Express interest</h2>
+            <p className={styles.formIntro}>
+              Tell the school about your child. This is not a confirmed booking — the trips coordinator will follow up.
+            </p>
 
             <h4 className={styles.sectionTitle}>Parent / guardian</h4>
             <FormGrid columns={2}>

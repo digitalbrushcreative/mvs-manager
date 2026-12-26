@@ -219,6 +219,21 @@
   margin-top: 2px;
 }
 
+.formTitle {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--navy-darker);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.formIntro {
+  color: var(--grey-500);
+  font-size: 13px;
+  margin: 4px 0 20px;
+}
+
 .sectionTitle {
   font-family: var(--display);
   font-size: 13px;
